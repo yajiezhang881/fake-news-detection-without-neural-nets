@@ -3,7 +3,7 @@ Wav2Vec,Audio pretrained model,69.58,68.95
 CAFE,Multimodal neural network,71.99,71.01
 ViT,Vision Transformer,71.34,71.04
 TikTec,Multimodal deep learning,72.21,72.03
-Ours (detector.py 97 lines),Explicit formula + bounded residual,73.06,72.87
+Ours (detector.py 97 lines),Explicit formula + bounded residual,73.43,73.22
 BERT,Pretrained language model,77.43,77.40
 FANVM,Multimodal adversarial learning,78.89,78.41
 SV-FEND,Multimodal Transformer,80.83,80.34
