@@ -22,7 +22,7 @@ cd fake-news-detection1-without-neural-nets
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
-# Uses formula + bounded residual by default (pass --no-residual for pure formula only)
+# Uses formula + bounded residual by default (pass --no-residual for pure formula without residual)
 .venv/bin/python detector.py "clip.mp4" --title "Chinese video title" --ocr "Chinese on-screen text"
 ```
 
@@ -39,11 +39,11 @@ Supply the text already extracted from the screen. The script runs stateless sin
 
 ## How it works
 
-1. **Align title and screen text.** `tokens()` and `terms()` in [detector.py](detector.py) apply NFKC normalization, retain `U+3400–U+9FFF` characters, and compute title 2-gram coverage in screen text (`cov2`), novel screen-text 4-grams (`nov4`), and where shared bigrams first appear (`earlymass`, `head`).
-2. **Measure title structure.** `terms()` in [detector.py](detector.py) computes unique-character ratio (`tdiv`), character-count Gini coefficient (`tgini`), and node-degree efficiency of the adjacent-character bigram graph (`tedge_eff`) to capture linguistic regularity.
-3. **Extract video spectrum.** `spectrum()` in [detector.py](detector.py) decodes up to 20 grayscale frames (`64×96`) via PyAV, centers each frame by mean brightness, builds the frame Gram matrix, and takes its leading eigenvalue share (`principal`) to quantify static/low-rank visual dominance.
-4. **Score with the base formula.** `value()` in [detector.py](detector.py) combines those 8 terms via ratios, harmonic means, and odds into a relation factor and a texture factor, multiplying them into the base realness score $s_{\mathrm{raw}} \in [0, 1]$.
-5. **Fit and apply the bounded residual.** [experiment.py](experiment.py) solves 27 class-balanced ridge-regression constants (intercept, 13 measurements, and their squares; λ = 0.3) in closed form on 2,480 deduplicated training videos and embeds them into [detector.py](detector.py). At inference time, `classify()` clips the residual to `[-0.10, +0.10]` and adds it to $s_{\mathrm{raw}}$ (scores `> 0.5` are labeled real; pass `--no-residual` or `use_residual=False` to run the pure formula alone).
+1. **Align title and screen text.** `tokens()` and `terms()` apply NFKC normalization, retain `U+3400–U+9FFF` characters, and compute title 2-gram coverage in screen text (`cov2`), novel screen-text 4-grams (`nov4`), and where shared bigrams first appear (`earlymass`, `head`).
+2. **Measure title structure.** `terms()` computes unique-character ratio (`tdiv`), character-count Gini coefficient (`tgini`), and node-degree efficiency of the adjacent-character bigram graph (`tedge_eff`) to capture linguistic regularity.
+3. **Extract video spectrum.** `spectrum()` decodes up to 20 grayscale frames (`64×96`) via PyAV, centers each frame by mean brightness, builds the frame Gram matrix, and takes its leading eigenvalue share (`principal`) to quantify static/low-rank visual dominance.
+4. **Score with the base formula.** `value()` combines those 8 terms via ratios, harmonic means, and odds into a relation factor and a texture factor, multiplying them into the base realness score $s_{\mathrm{raw}} \in [0, 1]$.
+5. **Fit and apply the bounded residual.** [experiment.py](experiment.py) solves 27 class-balanced ridge-regression constants (intercept, 13 measurements, and their squares; λ = 0.3) in closed form on 2,480 deduplicated training videos and embeds them into the inference script. At inference time, `classify()` clips the residual to `[-0.10, +0.10]` and adds it to $s_{\mathrm{raw}}$ (scores `> 0.5` are labeled real; pass `--no-residual` or `use_residual=False` to run the pure formula without residual).
 
 $$
 \begin{aligned}
@@ -53,7 +53,7 @@ s_{\mathrm{raw}} &= \mathrm{relation} \times \mathrm{texture} \in [0, 1]
 \end{aligned}
 $$
 
-The **97 lines** cover the complete standalone inference script ([detector.py](detector.py)), including the CLI, feature extraction, base formula, and all 27 embedded constants. Offline fitting ([experiment.py](experiment.py)) and official split evaluation ([benchmark.py](benchmark.py)) are kept separate.
+All inference steps above live in the **97-line** [detector.py](detector.py), covering the CLI, video-frame feature extraction, base formula, and all 27 embedded constants. Offline fitting ([experiment.py](experiment.py)) and official split evaluation ([benchmark.py](benchmark.py)) are kept separate.
 
 ## Official test results
 

@@ -22,7 +22,7 @@ cd fake-news-detection1-without-neural-nets
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
-# 默认使用公式 + 有界残差（加 --no-residual 可退回零参数纯公式）
+# 默认使用公式 + 有界残差（加 --no-residual 可切换为无残差纯公式）
 .venv/bin/python detector.py "clip.mp4" --title "视频标题" --ocr "已提取的屏幕文字"
 ```
 
@@ -39,11 +39,11 @@ print(result["label"], round(result["score_real"], 4), round(result["correction"
 
 ## 工作原理
 
-1. **对齐标题与屏幕文字。** [detector.py](detector.py) 中的 `tokens()` 与 `terms()` 对输入做 NFKC 归一化并保留 `U+3400–U+9FFF` 汉字，计算标题 2-gram 在屏幕文字中的覆盖率（`cov2`）、屏幕文字相对标题的新颖 4-gram 比例（`nov4`），以及共享词首次出现的位置（`earlymass`、`head`）。
-2. **度量标题结构。** [detector.py](detector.py) 中的 `terms()` 统计标题去重汉字占比（`tdiv`）与字频基尼系数（`tgini`），并将相邻字符 2-gram 构图计算节点度数有效度（`tedge_eff`），刻画标题表述的自然度。
-3. **提取视频画面谱。** [detector.py](detector.py) 中的 `spectrum()` 通过 PyAV 采样最多 20 帧 `64×96` 灰度图，逐帧去均值后构建帧间格拉姆矩阵，取最大特征值占比（`principal`）度量画面的静态与低秩程度。
-4. **纯公式初判。** [detector.py](detector.py) 中的 `value()` 使用比值、调和平均与优势比将上述 8 个量组合成图文关系项与质感项，相乘得到基础真实度分数 $s_{\mathrm{raw}} \in [0, 1]$。
-5. **拟合与叠加有界残差。** [experiment.py](experiment.py) 在 2,480 条去重官方训练样本上，用类别平衡岭回归（λ = 0.3）一步解析求解 27 个残差常数（截距 + 13 个测量量及其平方）并内置于 [detector.py](detector.py)。推理时 `classify()` 将残差限幅在 `[-0.10, +0.10]` 叠加回 $s_{\mathrm{raw}}$，大于 `0.5` 判真，否则判假；传入 `--no-residual`（或 `use_residual=False`）可关闭残差，退回纯数学公式。
+1. **对齐标题与屏幕文字。** `tokens()` 与 `terms()` 对输入做 NFKC 归一化并保留 `U+3400–U+9FFF` 汉字，计算标题 2-gram 在屏幕文字中的覆盖率（`cov2`）、屏幕文字相对标题的新颖 4-gram 比例（`nov4`），以及共享词首次出现的位置（`earlymass`、`head`）。
+2. **度量标题结构。** `terms()` 统计标题去重汉字占比（`tdiv`）与字频基尼系数（`tgini`），并将相邻字符 2-gram 构图计算节点度数有效度（`tedge_eff`），刻画标题表述的自然度。
+3. **提取视频画面谱。** `spectrum()` 通过 PyAV 采样最多 20 帧 `64×96` 灰度图，逐帧去均值后构建帧间格拉姆矩阵，取最大特征值占比（`principal`）度量画面的静态与低秩程度。
+4. **纯公式初判。** `value()` 使用比值、调和平均与优势比将上述 8 个量组合成图文关系项与质感项，相乘得到基础真实度分数 $s_{\mathrm{raw}} \in [0, 1]$。
+5. **拟合与叠加有界残差。** [experiment.py](experiment.py) 在 2,480 条去重官方训练样本上，用类别平衡岭回归（λ = 0.3）一步解析求解 27 个残差常数（截距 + 13 个测量量及其平方）并内置到推理源码中。推理时 `classify()` 将残差限幅在 `[-0.10, +0.10]` 叠加回 $s_{\mathrm{raw}}$，大于 `0.5` 判真，否则判假；传入 `--no-residual`（或 `use_residual=False`）可切换为无残差纯公式。
 
 $$
 \begin{aligned}
@@ -53,7 +53,7 @@ s_{\mathrm{raw}} &= \mathrm{relation} \times \mathrm{texture} \in [0, 1]
 \end{aligned}
 $$
 
-**97 行代码**覆盖 [detector.py](detector.py) 的完整独立推理实现，包含命令行入口、音视频特征提取、数学公式与全部 27 个内置常数。离线拟合（[experiment.py](experiment.py)）与官方划分评测（[benchmark.py](benchmark.py)）单独存放。
+上述推理步骤全部封装在 **97 行**的 [detector.py](detector.py) 中，包含命令行入口、视频帧特征提取、数学公式与全部 27 个内置常数。离线拟合（[experiment.py](experiment.py)）与官方划分评测（[benchmark.py](benchmark.py)）单独存放。
 
 ## 官方测试集结果
 
