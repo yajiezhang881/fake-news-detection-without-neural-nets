@@ -6,9 +6,9 @@
 
 只靠几十行代码，虚假短视频检测能做到什么程度？我们测量标题与屏幕文字的重合和先后位置、标题字符结构以及采样帧的画面主成分，用一条显式数学公式叠加轻量的有界岭回归残差判断新闻真假。
 
-在 FakeSV 官方时间划分测试集（542 条视频）上，这套 96 行代码（`detector.py`）的 Macro-F1 达到 **72.87%**，准确率达到 **73.06%**，超过了 Wav2Vec、ViT、CAFE 和 TikTec 等深度学习基线。仓库同时提供 78 行零参数的纯数学公式（`equation.py`），同测试集 Macro-F1 达到 **69.95%**（准确率 70.11%，AUROC 76.56%）。
+在 FakeSV 官方时间划分测试集上，这套 96 行代码的 Macro-F1 达到 **72.87%**，准确率达到 **73.06%**，超过了 Wav2Vec、ViT、CAFE 和 TikTec 等深度学习基线。
 
-整套方案在代码体量、求解成本与推理延迟上都足够轻量。完整推理仅 **96 行（4.3 KB）**，全部 27 个常数内置于源码中，无需外部权重文件，通过线性方程组一步解析求解即可得到。纯 CPU 端到端推理中位数耗时 **147.34 ms/条**（平均 329.95 ms/条，含 PyAV 视频解码与帧谱提取，屏幕文字由数据集提供），16 核跑完 542 条官方测试视频共耗时 **11.85 秒**。
+整套方案在代码体量、求解成本与推理延迟上都足够轻量。完整推理仅 **96 行、4.3 KB**，全部 27 个常数内置于源码中，无需外部权重文件，通过线性方程组一步解析求解即可得到。纯 CPU 端到端推理中位数耗时 **147.34 ms/条**，平均 **329.95 ms/条**，包含 PyAV 视频解码与帧谱提取，屏幕文字由数据集提供；16 核跑完 542 条官方测试视频共耗时 **11.85 秒**。
 
 [![交互 Demo 预览](docs/preview-zh.png)](demo/index.html)
 
@@ -33,11 +33,7 @@ cd fake-news-detection1-without-neural-nets
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
-# 公式 + 有界残差（96 行，推荐）
 .venv/bin/python detector.py "clip.mp4" --title "视频标题" --ocr "已提取的屏幕文字"
-
-# 纯数学公式（78 行，零参数）
-.venv/bin/python equation.py "clip.mp4" --title "视频标题" --ocr "已提取的屏幕文字"
 ```
 
 Python 接口调用示例：
@@ -49,7 +45,7 @@ result = detect("clip.mp4", title="视频标题", ocr="已提取的屏幕文字"
 print(result["label"], round(result["score_real"], 4), round(result["correction"], 4))
 ```
 
-两份脚本均做无状态单视频纯 CPU 推理，无需任何外部模型权重文件。
+脚本采用无状态单视频纯 CPU 推理，无需任何外部模型权重文件。
 
 ## 工作原理
 

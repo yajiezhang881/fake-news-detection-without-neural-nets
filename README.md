@@ -6,9 +6,9 @@
 
 How far can short-video fake news detection go with a few dozen lines of code? We measure title–screen text overlap and order, title character structure, and the leading visual component of sampled frames, then combine an explicit mathematical formula with a lightweight bounded ridge residual to classify each video.
 
-On the FakeSV official time-based test split (542 videos), this 96-line detector (`detector.py`) reaches **72.87% Macro-F1** and **73.06% accuracy**, outperforming deep learning baselines including Wav2Vec, ViT, CAFE, and TikTec. The repository also includes a parameter-free 78-line pure formula (`equation.py`), reaching **69.95% Macro-F1** (70.11% accuracy, 76.56% AUROC) on the same split.
+On the FakeSV official time-based test split, this 96-line detector reaches **72.87% Macro-F1** and **73.06% accuracy**, outperforming deep learning baselines including Wav2Vec, ViT, CAFE, and TikTec.
 
-The implementation is compact in code size, fitting cost, and latency. Full inference fits in **96 lines (4.3 KB)** with all 27 constants embedded in source, requiring no external weight files and solved in closed form via a linear system. End-to-end CPU inference takes a median of **147.34 ms/video** (329.95 ms mean, including PyAV video decoding and frame-spectrum extraction, with screen text supplied by the dataset), finishing all 542 test videos in **11.85 s** across 16 cores.
+The implementation is compact in code size, fitting cost, and latency. Full inference fits in **96 lines and 4.3 KB** with all 27 constants embedded directly in source, requiring no external weight files and solved in closed form via a linear system. End-to-end CPU inference takes a median of **147.34 ms/video** and a mean of **329.95 ms/video**, including PyAV video decoding and frame-spectrum extraction with screen text supplied by the dataset; all 542 official test videos finish in **11.85 s** across 16 cores.
 
 [![Interactive browser demo preview](docs/preview.png)](demo/index.html)
 
@@ -33,11 +33,7 @@ cd fake-news-detection1-without-neural-nets
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
-# Formula + bounded residual (96 lines, recommended)
 .venv/bin/python detector.py "clip.mp4" --title "Chinese video title" --ocr "Chinese on-screen text"
-
-# Pure Math Formula (78 lines, 0 parameters)
-.venv/bin/python equation.py "clip.mp4" --title "Chinese video title" --ocr "Chinese on-screen text"
 ```
 
 Python API example:
@@ -49,7 +45,7 @@ result = detect("clip.mp4", title="视频标题", ocr="已提取的屏幕文字"
 print(result["label"], round(result["score_real"], 4), round(result["correction"], 4))
 ```
 
-Supply the text already extracted from the screen. Both scripts run stateless single-video inference on CPU with no external model checkpoint.
+Supply the text already extracted from the screen. The script runs stateless single-video inference on CPU with no external model checkpoint.
 
 ## How it works
 
