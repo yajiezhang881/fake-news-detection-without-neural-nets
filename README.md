@@ -54,8 +54,6 @@ $$
 
 ## Official test results
 
-### 1. Comparison with published baselines (FakeSV temporal split)
-
 | Method | Paradigm | Accuracy | Macro-F1 |
 | :--- | :--- | ---: | ---: |
 | Wav2Vec | Audio pretrained model | 69.58% | 68.95% |
@@ -70,22 +68,6 @@ $$
 | ExMRD | Multimodal deep learning | 86.34% | 85.99% |
 
 Other baseline scores are taken from published results on the FakeSV official temporal split (archived in [results/published_baselines.csv](results/published_baselines.csv)). Without pretrained language or vision encoders, our detector trails heavier neural models (BERT, FANVM, SV-FEND, FakingRecipe, ExMRD) on deep semantic reasoning, while surpassing Wav2Vec, CAFE, ViT, and TikTec in both Accuracy and Macro-F1 using 96 lines (4.3 KB) of CPU-only Python.
-
-### 2. Pure formula vs. bounded residual
-
-Both rows evaluate the exact same 542 videos from the FakeSV official time-based test split (`vid_time3_test.txt`: 238 Real / 304 Fake). Precision and recall use fake news as the positive class.
-
-| Method | Lines / Size | Macro-F1 | Accuracy | Precision | Recall | AUROC |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| Pure Math Formula ([equation.py](equation.py)) | 78 lines (0 params) | 69.95% | 70.11% | 75.54% | 69.08% | 76.56% |
-| **Formula + Bounded Residual ([detector.py](detector.py))** | **96 lines / 4.3 KB (27 floats)** | **72.87%** | **73.06%** | **77.82%** | **72.70%** | — |
-
-Highlights for **`detector.py`** ([results/test_scores.json](results/test_scores.json), [results/diagnostics.json](results/diagnostics.json)):
-- **Validation-to-test stability:** Selection val (350) `76.29%` → Frozen review (175) `72.57%` Acc / `72.09%` Macro-F1 → Official test (542) **`73.06%` Acc / `72.87%` Macro-F1** (zero overfitting).
-- **Residual impact:** Flips 42 of 542 test predictions (**29 fixed vs. 13 introduced**, net **+16** correct videos); balanced class recall (`73.53%` Real vs. `72.70%` Fake).
-- **CPU latency:** **147.3 ms** median (`330.0 ms` mean) per video end-to-end including PyAV decoding; all 542 videos finish in **11.85 s** across 16 CPU workers.
-
-See [evaluation/metrics.csv](evaluation/metrics.csv) for per-topic results.
 
 ### Scope and limitations
 

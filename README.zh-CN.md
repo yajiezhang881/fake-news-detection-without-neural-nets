@@ -54,8 +54,6 @@ $$
 
 ## 官方测试集结果
 
-### 1. 与已有方法对比（FakeSV 官方时间划分）
-
 | 方法 | 技术路线 | Accuracy | Macro-F1 |
 | :--- | :--- | ---: | ---: |
 | Wav2Vec | 音频预训练模型 | 69.58% | 68.95% |
@@ -70,22 +68,6 @@ $$
 | ExMRD | 多模态深度学习 | 86.34% | 85.99% |
 
 其余基线成绩引自 FakeSV 及相关论文在官方时间划分上公布的结果（归档于 [results/published_baselines.csv](results/published_baselines.csv)）。本方案不依赖预训练语言或视觉模型，在深度语义理解上仍落后于 BERT、FANVM、SV-FEND、FakingRecipe、ExMRD 等重型深度学习方法，但仅用 96 行 / 4.3 KB 纯 CPU 代码就在双指标上超过了 Wav2Vec、CAFE、ViT 和 TikTec。
-
-### 2. 纯公式与有界残差对比
-
-下表覆盖 FakeSV 官方时间划分测试集 `vid_time3_test.txt` 相同的 542 条视频（真 238 / 假 304），精确率与召回率以假新闻为正类。
-
-| 方法 | 代码 / 形态 | Macro-F1 | 准确率 | 假新闻精确率 | 假新闻召回率 | AUROC |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| 纯数学公式（[equation.py](equation.py)） | 78 行（0 参数） | 69.95% | 70.11% | 75.54% | 69.08% | 76.56% |
-| **公式 + 有界残差（[detector.py](detector.py)）** | **96 行 / 4.3 KB（27 常数）** | **72.87%** | **73.06%** | **77.82%** | **72.70%** | — |
-
-**`detector.py` 关键诊断**（详见 [results/test_scores.json](results/test_scores.json) 与 [results/diagnostics.json](results/diagnostics.json)）：
-- **无验证集过拟合**：选模集（350 条）`76.29%` → 冻结复核集（175 条）`72.57%` Acc / `72.09%` Macro-F1 → 官方测试集（542 条）**`73.06%` Acc / `72.87%` Macro-F1**。
-- **残差净收益**：共翻转 42 条预测，**改对 29 条、改错 13 条（净增 +16 条）**；真/假两类召回均衡（`73.53%` vs. `72.70%`）。
-- **CPU 推理速度**：端到端（含 PyAV 视频解码）单视频中位数 **147.3 ms**（均值 `330.0 ms`）；16 进程跑完 542 条视频共 **11.85 秒**。
-
-分主题评测与指标明细见 [evaluation/metrics.csv](evaluation/metrics.csv)。
 
 ### 适用范围与局限性
 
