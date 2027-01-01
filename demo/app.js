@@ -335,11 +335,8 @@
       noteFlipped: (raw, fin) => `边界灰区纠偏：基础公式分 ${raw.toFixed(2)}（摇摆不定），轻量残差微调至 ${fin.toFixed(2)} 后翻转结论。`,
       noteSafe: (raw, delta) => `基础公式分 ${raw.toFixed(2)}，轻量残差微调 ${delta >= 0 ? "+" : ""}${delta.toFixed(2)}（高置信区由公式直接拍板）。`,
       r1Name: "图文一致度",
-      r1Desc: "标题里的关键信息是否真实出现在画面字幕中，且较早点题",
       r2Name: "标题表达规范度",
-      r2Desc: "用字是否丰富自然，而非反复堆砌情绪化/煽动性词汇",
       r3Name: "画面实拍动态度",
-      r3Desc: "多镜头实拍变化越丰富得分越高；纯静态拼图/录屏得分偏低",
       lvlGood: "较强", lvlWarn: "一般", lvlBad: "偏弱",
       lvlDyn: "实拍动态", lvlMid: "半静态", lvlStatic: "高度静态",
     },
@@ -377,11 +374,8 @@
       noteFlipped: (raw, fin) => `Gray-zone rescue: base formula gave ${raw.toFixed(2)} (borderline); bounded residual shifted it to ${fin.toFixed(2)} and flipped the verdict.`,
       noteSafe: (raw, delta) => `Base formula ${raw.toFixed(2)}, bounded residual ${delta >= 0 ? "+" : ""}${delta.toFixed(2)} (high-confidence formula verdict locked).`,
       r1Name: "Title–Screen Alignment",
-      r1Desc: "Whether title phrases actually appear early in the on-screen text with supporting context",
       r2Name: "Title Linguistic Regularity",
-      r2Desc: "Character diversity and balance vs. repetitive sensational phrasing",
       r3Name: "Visual Shot Dynamics",
-      r3Desc: "Real multi-shot camera motion scores high; static slideshows score low",
       lvlGood: "Strong", lvlWarn: "Moderate", lvlBad: "Weak",
       lvlDyn: "Dynamic", lvlMid: "Semi-static", lvlStatic: "Static",
     },
@@ -529,9 +523,9 @@
 
     const classifyLevel = (v, good, warn, bad) => v >= 0.62 ? ["good", good] : (v >= 0.35 ? ["warn", warn] : ["bad", bad]);
     const items = [
-      { name: tr("r1Name"), desc: tr("r1Desc"), val: alignVal, ...(() => { const [c, l] = classifyLevel(alignVal, tr("lvlGood"), tr("lvlWarn"), tr("lvlBad")); return { cls: c, lbl: l }; })() },
-      { name: tr("r2Name"), desc: tr("r2Desc"), val: titleVal, ...(() => { const [c, l] = classifyLevel(titleVal, tr("lvlGood"), tr("lvlWarn"), tr("lvlBad")); return { cls: c, lbl: l }; })() },
-      { name: tr("r3Name"), desc: tr("r3Desc"), val: dynVal, ...(() => { const [c, l] = classifyLevel(dynVal, tr("lvlDyn"), tr("lvlMid"), tr("lvlStatic")); return { cls: c, lbl: l }; })() },
+      { name: tr("r1Name"), val: alignVal, ...(() => { const [c, l] = classifyLevel(alignVal, tr("lvlGood"), tr("lvlWarn"), tr("lvlBad")); return { cls: c, lbl: l }; })() },
+      { name: tr("r2Name"), val: titleVal, ...(() => { const [c, l] = classifyLevel(titleVal, tr("lvlGood"), tr("lvlWarn"), tr("lvlBad")); return { cls: c, lbl: l }; })() },
+      { name: tr("r3Name"), val: dynVal, ...(() => { const [c, l] = classifyLevel(dynVal, tr("lvlDyn"), tr("lvlMid"), tr("lvlStatic")); return { cls: c, lbl: l }; })() },
     ];
 
     const list = $("reasonList");
@@ -545,7 +539,6 @@
           <span class="reason-badge ${it.cls}">${it.lbl} · ${Math.round(it.val * 100)}%</span>
         </div>
         <div class="reason-bar ${it.cls}"><i style="width:${Math.max(4, Math.round(it.val * 100))}%"></i></div>
-        <div class="reason-desc">${it.desc}</div>
       `;
       list.appendChild(div);
     }
