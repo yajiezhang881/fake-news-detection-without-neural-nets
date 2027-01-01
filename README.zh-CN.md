@@ -70,7 +70,7 @@ $$
 | FakingRecipe | 多模态深度学习 | 85.01% | 85.00% |
 | ExMRD | 多模态深度学习 | 86.34% | 85.99% |
 
-其余基线成绩引自 FakeSV 及相关论文在官方时间划分上公布的结果（归档于 [results/published_baselines.csv](results/published_baselines.csv)）。与 FakeSV 二分类评测协议一致，使用 [FakeSV 官方时间划分](https://github.com/ICTMCG/FakeSV/tree/main/dataset/data-split/temporal) 时需剔除「辟谣」类样本，仅保留「真」「假」两类（训练 2,536 条、验证 546 条、测试 542 条；官方公开测试列表共 720 条，其中 178 条为「辟谣」）。本方案不依赖预训练语言或视觉模型，在深度语义理解上仍落后于 BERT、FANVM、SV-FEND、FakingRecipe、ExMRD 等重型深度学习方法，但仅用 97 行 / 4.4 KB 纯 CPU 代码就在双指标上超过了 Wav2Vec、CAFE、ViT 和 TikTec。
+其余基线成绩引自 FakeSV 及相关论文在官方时间划分上公布的结果（归档于 [results/published_baselines.csv](results/published_baselines.csv)）。与 FakeSV 二分类评测协议一致，使用 [FakeSV 官方时间划分](https://github.com/ICTMCG/FakeSV/tree/main/dataset/data-split/temporal) 时需剔除「辟谣」类样本，仅保留「真」「假」两类。本方案不依赖预训练语言或视觉模型，在深度语义理解上仍落后于 BERT、FANVM、SV-FEND、FakingRecipe、ExMRD 等重型深度学习方法，但仅用 97 行 / 4.4 KB 纯 CPU 代码就在双指标上超过了 Wav2Vec、CAFE、ViT 和 TikTec。
 
 ### 适用范围与局限性
 
@@ -80,7 +80,7 @@ $$
 
 ## 复现评测与拟合
 
-在授权 FakeSV 数据集上直接评测 `detector.py`（支持 `val` 与 `test`；脚本会自动跳过 [FakeSV 官方时间划分](https://github.com/ICTMCG/FakeSV/tree/main/dataset/data-split/temporal) 中的「辟谣」标签，保留训练 2,536 / 验证 546 / 测试 542 条「真」「假」样本，可直接传入公开划分列表）：
+在授权 FakeSV 数据集上直接评测 `detector.py`（支持 `val` 与 `test`；脚本会自动跳过 [FakeSV 官方时间划分](https://github.com/ICTMCG/FakeSV/tree/main/dataset/data-split/temporal) 中的「辟谣」标签，可直接传入公开划分列表）：
 
 ```sh
 python3 benchmark.py /path/to/DATA_ROOT --split test --smoke --workers 2
