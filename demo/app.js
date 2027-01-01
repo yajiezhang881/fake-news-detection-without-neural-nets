@@ -496,7 +496,14 @@
     $("verdictSub").textContent = tr("scoreSub")(r.score_real);
     $("verdictScore").textContent = `${pct}%`;
 
-    $("meterMarker").style.left = `${Math.max(2, Math.min(98, r.score_real * 100))}%`;
+    const pos = Math.max(2, Math.min(98, r.score_real * 100));
+    $("meterMarker").style.left = `${pos}%`;
+    const fill = $("meterFill");
+    if (fill) {
+      fill.className = "meter-fill " + (isReal ? "real" : "fake");
+      fill.style.left = `${Math.min(50, pos)}%`;
+      fill.style.width = `${Math.abs(pos - 50)}%`;
+    }
     const flipped = (r.formula > 0.5) !== isReal;
     $("meterNote").textContent = flipped
       ? tr("noteFlipped")(r.formula, r.score_real)
