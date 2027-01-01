@@ -1,0 +1,55 @@
+{
+  "residual_band_mechanism": {
+    "limit": 0.1,
+    "adjustable_raw_range": [0.4, 0.6],
+    "guarantee": "Samples with raw formula score outside [0.40, 0.60] never flip their Real/Fake decision."
+  },
+  "split_progression": {
+    "selection_val_350": {
+      "n": 350,
+      "raw_accuracy": 0.7285714285714285,
+      "lite_v2_accuracy": 0.7628571428571429,
+      "fixed": 18,
+      "introduced": 6,
+      "net_gain_samples": 12
+    },
+    "review_val_175": {
+      "n": 175,
+      "raw_accuracy": 0.7085714285714285,
+      "lite_v2_accuracy": 0.7257142857142858,
+      "raw_macro_f1": 0.7038917089678511,
+      "lite_v2_macro_f1": 0.7208931419457736,
+      "fixed": 6,
+      "introduced": 3,
+      "net_gain_samples": 3
+    },
+    "official_test_542": {
+      "n": 542,
+      "raw_accuracy": 0.7011070110701108,
+      "lite_v2_accuracy": 0.7306273062730627,
+      "raw_macro_f1": 0.6994701605947344,
+      "lite_v2_macro_f1": 0.7286729207812157,
+      "fixed": 29,
+      "introduced": 13,
+      "changed": 42,
+      "net_gain_samples": 16,
+      "boundary_band_040_060": {
+        "n": 131,
+        "share_of_test": 0.24169741697416974,
+        "raw_accuracy": 0.5114503816793893,
+        "lite_v2_accuracy": 0.6335877862595419,
+        "accuracy_gain": 0.12213740458015267
+      },
+      "class_balance": {
+        "real_recall": 0.7352941176470589,
+        "fake_recall": 0.7269736842105263,
+        "recall_gap_abs": 0.0083204334365326
+      },
+      "decode_robustness": {
+        "missing_video_files": 0,
+        "partial_decode_count": 24,
+        "partial_decode_rate": 0.04428044280442804
+      }
+    }
+  }
+}

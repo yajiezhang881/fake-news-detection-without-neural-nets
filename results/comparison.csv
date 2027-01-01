@@ -1,0 +1,6 @@
+System,Inference Lines,External Weights,Official Test Macro-F1 (542),Official Test Acc (542),Fake Precision (542),Fake Recall (542),AUROC (542),Notes
+Level 3: Pure Math Formula (equation.py),78,None (0 params),69.95,70.11,75.54,69.08,76.56,Zero learned parameters; frames + title + OCR
+Formula-Lite v2 (detector.py),96,None (27 floats),72.87,73.06,77.82,72.70,,4335 bytes total; bounded ridge residual +/-0.10; frames + title + OCR
+Level 2 (initial 44 rounds),-,Rule set,73.56,73.80,77.93,74.34,73.06,Uses frames + title + OCR + audio
+Level 2 (+60 rounds),-,Rule set,77.99,78.23,81.63,78.95,76.37,Uses frames + title + OCR + audio
+Classical ML (full input),-,Model file,83.88,84.32,83.49,89.80,92.01,Full classical ML baseline with audio; recomputed from archived predictions

@@ -1,0 +1,54 @@
+{
+  "engine": "FakeSV Without Neural Nets (Formula-Lite v2)",
+  "inference_core_lines": 96,
+  "inference_core_bytes": 4335,
+  "external_weight_files": 0,
+  "embedded_parameters": 27,
+  "files": {
+    "equation.py": 78,
+    "detector.py": 96,
+    "experiment.py": 173,
+    "benchmark.py": 170
+  },
+  "training": {
+    "dataset": "FakeSV (vid_time3_train.txt, deduplicated)",
+    "training_samples": 2480,
+    "solver": "Closed-form class-balanced ridge regression (no gradient descent, no neural networks)",
+    "feature_family": "structure_curve (intercept + 13 measurements + 13 squares)",
+    "target": "balanced_residual (y_real - formula_raw)",
+    "ridge_penalty": 0.3,
+    "residual_limit": 0.1,
+    "grid_candidates_evaluated": 225
+  },
+  "modalities_used": [
+    "video_keyframes_gray_spectrum (PyAV -> 64x96 gray -> Gram matrix top eigenvalue share)",
+    "title_text (NFKC CJK 2-gram / 4-gram / diversity / Gini / character graph / length & digits)",
+    "ocr_text (NFKC CJK cross-modal alignment / novelty / early position / length & digits)"
+  ],
+  "excluded_post_hoc_metadata": [
+    "comments",
+    "count_like",
+    "count_comment",
+    "author_intro",
+    "is_author_verified",
+    "keywords",
+    "publish_time_norm"
+  ],
+  "dependencies": [
+    "numpy==2.2.6",
+    "av==17.1.0"
+  ],
+  "evaluation": {
+    "platform": "Linux Python 3.12 (CPU-only)",
+    "workers": 16,
+    "selection_split_n": 350,
+    "review_split_n": 175,
+    "official_test_split": "vid_time3_test.txt",
+    "official_test_n": 542,
+    "official_test_accuracy": 0.7306273062730627,
+    "official_test_macro_f1": 0.7286729207812157,
+    "per_video_ms_p50": 147.34,
+    "per_video_ms_mean": 329.95,
+    "per_video_ms_p95": 1140.94
+  }
+}

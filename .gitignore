@@ -1,6 +1,7 @@
 __pycache__/
+*.pyc
 .venv/
 .DS_Store
-evaluation/private/
-
-.venv-smoke/
+*.jsonl
+*.jsonl.gz
+tmp/
