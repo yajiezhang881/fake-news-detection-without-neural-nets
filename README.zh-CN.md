@@ -1,15 +1,16 @@
-# 无神经网络虚假短视频检测（Fake News Detection Without Neural Nets）
+# 不用神经网络的虚假新闻检测
 
-**78–96 行 Python 代码，零神经网络，能检测虚假新闻短视频吗？**
+**不用神经网络，不用梯度下降，仅靠 96 行 Python 代码。**
 
-[浏览器交互 Demo](demo/index.html) · [下载代码](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [官方独立评测](evaluation/README.zh-CN.md) · [结果与灰区诊断](results/comparison.csv) · [English README](README.md)
+[交互 Demo](demo/index.html) · [下载代码](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [评测与核验](evaluation/README.zh-CN.md) · [结果汇总](results/comparison.csv) · [English](README.md)
 
-不使用神经网络、梯度下降、预训练编码器或事后社交元数据，仅凭视频发布时刻的原始内容（视频画面、中文标题与已提取屏幕文字），虚假短视频检测在 **FakeSV** 上能做到什么程度？本仓库提供两套冻结的单文件、零神经网络检测程序：
+只靠几十行代码，虚假短视频检测能做到什么程度？我们测量标题与屏幕文字的重合和先后位置、标题字符结构以及采样帧的画面主成分，用一条显式数学公式叠加轻量的有界岭回归残差判断新闻真假。
 
-- **纯数学公式版（[equation.py](equation.py)，78 行，0 个学习参数）：** 在 FakeSV 官方时间划分 542 条测试视频上取得 **69.95% Macro-F1**、**70.11% 准确率**与 **76.56% AUROC**。
-- **公式主导轻量版 v2（[detector.py](detector.py)，96 行 / 4,335 字节，内置 27 个常数）：** 在原公式后叠加经去重训练集一步解析求解的**有界岭回归残差（`LIMIT = ±0.10`）**，无需外部权重文件，将官方 542 条测试集成绩提升至 **72.87% Macro-F1** 与 **73.06% 准确率**（**准确率 +2.95%，Macro-F1 +2.92%**），纯 CPU 端到端中位数延迟仅 **147 ms**。
+在 FakeSV 官方时间划分测试集（542 条视频）上，这套 96 行代码（`detector.py`）的 Macro-F1 达到 **72.87%**，准确率达到 **73.06%**。仓库同时提供 78 行零参数的纯数学公式（`equation.py`），同测试集 Macro-F1 达到 **69.95%**（准确率 70.11%，AUROC 76.56%）。
 
-[![浏览器交互 Demo 截图：展示灰区有界岭回归残差将原公式误判翻转为假新闻](docs/preview-zh.png)](demo/index.html)
+整套方案在代码体量、求解成本与推理延迟上都足够轻量。完整推理仅 **96 行（4.3 KB）**，全部 27 个常数内置于源码中，无需外部权重文件，通过线性方程组一步解析求解即可得到。纯 CPU 端到端推理中位数耗时 **147.34 ms/条**（平均 329.95 ms/条，含 PyAV 视频解码与帧谱提取，屏幕文字由数据集提供），16 核跑完 542 条官方测试视频共耗时 **11.85 秒**。
+
+[![交互 Demo 预览](docs/preview-zh.png)](demo/index.html)
 
 ## 浏览器交互 Demo（可直接部署至 Hugging Face Static Space）
 
@@ -32,10 +33,10 @@ cd fake-news-detection1-without-neural-nets
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
-# 公式主导轻量版 v2（96 行，推荐）
+# 公式 + 有界残差（96 行，推荐）
 .venv/bin/python detector.py "clip.mp4" --title "视频标题" --ocr "已提取的屏幕文字"
 
-# 纯数学公式版（78 行，零参数）
+# 纯数学公式（78 行，零参数）
 .venv/bin/python equation.py "clip.mp4" --title "视频标题" --ocr "已提取的屏幕文字"
 ```
 
@@ -72,12 +73,12 @@ print(result["label"], round(result["score_real"], 4), round(result["correction"
 | 方法 | 代码 / 形态 | Macro-F1 | 准确率 | 假新闻精确率 | 假新闻召回率 | AUROC |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
 | Level 3：纯数学公式（[equation.py](equation.py)） | 78 行（0 参数） | 69.95% | 70.11% | 75.54% | 69.08% | 76.56% |
-| **公式主导轻量版 v2（[detector.py](detector.py)）** | **96 行 / 4.3 KB（27 常数）** | **72.87%** | **73.06%** | **77.82%** | **72.70%** | — |
+| **公式 + 有界残差（[detector.py](detector.py)）** | **96 行 / 4.3 KB（27 常数）** | **72.87%** | **73.06%** | **77.82%** | **72.70%** | — |
 | Level 2（初版，44 轮） | 规则集（含音频） | 73.56% | 73.80% | 77.93% | 74.34% | 73.06% |
 | Level 2（+60 轮） | 规则集（含音频） | 77.99% | 78.23% | 81.63% | 78.95% | 76.37% |
 | 传统机器学习（完整输入） | 外部模型（含音频） | 83.88% | 84.32% | 83.49% | 89.80% | 92.01% |
 
-**公式主导轻量版 v2 关键诊断**（详见 [results/test_scores.json](results/test_scores.json) 与 [results/diagnostics.json](results/diagnostics.json)）：
+**`detector.py` 关键诊断**（详见 [results/test_scores.json](results/test_scores.json) 与 [results/diagnostics.json](results/diagnostics.json)）：
 - **无验证集过拟合**：选模集（350 条）`76.29%` → 冻结复核集（175 条）`72.57%` Acc / `72.09%` Macro-F1 → 官方测试集（542 条）**`73.06%` Acc / `72.87%` Macro-F1**。
 - **残差净收益**：共翻转 42 条预测，**改对 29 条、改错 13 条（净增 +16 条）**；真/假两类召回均衡（`73.53%` vs. `72.70%`）。
 - **CPU 推理速度**：端到端（含 PyAV 视频解码）单视频中位数 **147.3 ms**（均值 `330.0 ms`）；16 进程跑完 542 条视频共 **11.85 秒**。

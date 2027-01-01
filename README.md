@@ -1,15 +1,16 @@
 # Fake News Detection Without Neural Nets
 
-**Can 78–96 Lines of Python Detect Fake News in Short Videos?**
+**No neural networks, no gradient descent—just 96 lines of Python.**
 
-[Browser demo](demo/index.html) · [Download code](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [Official evaluation](evaluation/README.zh-CN.md) · [Results & diagnostics](results/comparison.csv) · [中文说明](README.zh-CN.md)
+[Browser demo](demo/index.html) · [Download code](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [Official evaluation](evaluation/README.zh-CN.md) · [Results](results/comparison.csv) · [中文说明](README.zh-CN.md)
 
-How far can short-video misinformation detection go on **FakeSV** without neural networks, gradient descent, pretrained encoders, or post-hoc social metadata? This repository provides two frozen, standalone, zero-neural-net Python detectors using only publish-time content (video frames, Chinese title, and supplied screen OCR):
+How far can short-video fake news detection go with a few dozen lines of code? We measure title–screen text overlap and order, title character structure, and the leading visual component of sampled frames, then combine an explicit mathematical formula with a lightweight bounded ridge residual to classify each video.
 
-- **Pure Math Formula ([equation.py](equation.py), 78 lines, 0 learned parameters):** Reaches **69.95% Macro-F1**, **70.11% Accuracy**, and **76.56% AUROC** on the 542-video FakeSV official time-based test split.
-- **Formula-Lite v2 ([detector.py](detector.py), 96 lines / 4,335 bytes, 27 embedded floats):** Adds a **bounded ridge-regression residual (`LIMIT = ±0.10`)** solved in closed form on deduplicated training data, lifting official test performance to **72.87% Macro-F1** and **73.06% Accuracy** (**+2.95% Acc**, **+2.92% Macro-F1**) with zero external weight files and **147 ms** median end-to-end CPU latency.
+On the FakeSV official time-based test split (542 videos), this 96-line detector (`detector.py`) reaches **72.87% Macro-F1** and **73.06% accuracy**. The repository also includes a parameter-free 78-line pure formula (`equation.py`), reaching **69.95% Macro-F1** (70.11% accuracy, 76.56% AUROC) on the same split.
 
-[![Interactive browser demo showing gray-zone bounded residual rescue on FakeSV](docs/preview.png)](demo/index.html)
+The implementation is compact in code size, fitting cost, and latency. Full inference fits in **96 lines (4.3 KB)** with all 27 constants embedded in source, requiring no external weight files and solved in closed form via a linear system. End-to-end CPU inference takes a median of **147.34 ms/video** (329.95 ms mean, including PyAV video decoding and frame-spectrum extraction, with screen text supplied by the dataset), finishing all 542 test videos in **11.85 s** across 16 cores.
+
+[![Interactive browser demo preview](docs/preview.png)](demo/index.html)
 
 ## Browser demo (Hugging Face Static Space ready)
 
@@ -32,7 +33,7 @@ cd fake-news-detection1-without-neural-nets
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
-# Formula-Lite v2 (96 lines, recommended)
+# Formula + bounded residual (96 lines, recommended)
 .venv/bin/python detector.py "clip.mp4" --title "Chinese video title" --ocr "Chinese on-screen text"
 
 # Pure Math Formula (78 lines, 0 parameters)
@@ -72,12 +73,12 @@ All rows evaluate the exact same **542 videos** from the FakeSV official time-ba
 | Method | Lines / Size | Macro-F1 | Accuracy | Precision | Recall | AUROC |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
 | Level 3: Pure Math Formula ([equation.py](equation.py)) | 78 lines (0 params) | 69.95% | 70.11% | 75.54% | 69.08% | 76.56% |
-| **Formula-Lite v2 ([detector.py](detector.py))** | **96 lines / 4.3 KB (27 floats)** | **72.87%** | **73.06%** | **77.82%** | **72.70%** | — |
+| **Formula + Bounded Residual ([detector.py](detector.py))** | **96 lines / 4.3 KB (27 floats)** | **72.87%** | **73.06%** | **77.82%** | **72.70%** | — |
 | Level 2 (initial, 44 rounds) | Rule set (+audio) | 73.56% | 73.80% | 77.93% | 74.34% | 73.06% |
 | Level 2 (+60 rounds) | Rule set (+audio) | 77.99% | 78.23% | 81.63% | 78.95% | 76.37% |
 | Classical ML (full input) | Model file (+audio) | 83.88% | 84.32% | 83.49% | 89.80% | 92.01% |
 
-Highlights for **Formula-Lite v2** ([results/test_scores.json](results/test_scores.json), [results/diagnostics.json](results/diagnostics.json)):
+Highlights for **`detector.py`** ([results/test_scores.json](results/test_scores.json), [results/diagnostics.json](results/diagnostics.json)):
 - **Validation-to-test stability:** Selection val (350) `76.29%` → Frozen review (175) `72.57%` Acc / `72.09%` Macro-F1 → Official test (542) **`73.06%` Acc / `72.87%` Macro-F1** (zero overfitting).
 - **Residual impact:** Flips 42 of 542 test predictions (**29 fixed vs. 13 introduced**, net **+16** correct videos); balanced class recall (`73.53%` Real vs. `72.70%` Fake).
 - **CPU latency:** **147.3 ms** median (`330.0 ms` mean) per video end-to-end including PyAV decoding; all 542 videos finish in **11.85 s** across 16 CPU workers.
