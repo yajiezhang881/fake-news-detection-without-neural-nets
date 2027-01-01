@@ -49,7 +49,7 @@ WEIGHTS = (
 )
 LIMIT = 0.1
 
-def classify(title, ocr, principal):
+def classify(title, ocr, principal, use_residual=True):
     f = terms(title, ocr, principal)
     raw = value(**f)
     t, o = title or "", ocr or ""
@@ -57,7 +57,7 @@ def classify(title, ocr, principal):
     b = sum("\u3400" <= c <= "\u9fff" for c in o)
     x = [*f.values(), a/(a+20), b/(b+50), min(a,b)/max(a,b,1),
          sum(c.isdigit() for c in t)/max(len(t),1), sum(c.isdigit() for c in o)/max(len(o),1)]
-    residual = math.fsum(w*z for w,z in zip(WEIGHTS, [1,*x,*(v*v for v in x)]))
+    residual = math.fsum(w*z for w,z in zip(WEIGHTS, [1,*x,*(v*v for v in x)])) if use_residual else 0.
     score = max(0., min(1., raw + max(-LIMIT, min(LIMIT, residual))))
     return dict(label="真" if score>.5 else "假", score_real=score, formula=raw,
                 correction=score-raw, confidence=.5+abs(score-.5), terms=f)
@@ -84,13 +84,14 @@ def spectrum(path):
     vals=np.maximum(0,np.linalg.eigvalsh(x@x.T))
     return (float(vals[-1]/vals.sum()) if vals.sum()>1e-12 else .5),partial
 
-def detect(path,title,ocr):
+def detect(path,title,ocr,use_residual=True):
     mass,partial=spectrum(path)
-    return dict(classify(title,ocr,mass),partial_decode=partial)
+    return dict(classify(title,ocr,mass,use_residual),partial_decode=partial)
 if __name__=='__main__':
     import argparse
     p=argparse.ArgumentParser()
     p.add_argument('path',metavar='video')
     p.add_argument('--title',required=True)
     p.add_argument('--ocr',required=True)
+    p.add_argument('--no-residual',dest='use_residual',action='store_false')
     print(json.dumps(detect(**vars(p.parse_args())),indent=2,ensure_ascii=False))

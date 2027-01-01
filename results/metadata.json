@@ -1,12 +1,11 @@
 {
   "engine": "FakeSV Without Neural Nets (Formula-Lite v2)",
-  "inference_core_lines": 96,
-  "inference_core_bytes": 4335,
+  "inference_core_lines": 97,
+  "inference_core_bytes": 4486,
   "external_weight_files": 0,
   "embedded_parameters": 27,
   "files": {
-    "equation.py": 78,
-    "detector.py": 96,
+    "detector.py": 97,
     "experiment.py": 173,
     "benchmark.py": 178
   },

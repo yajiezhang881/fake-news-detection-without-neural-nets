@@ -1,14 +1,14 @@
 # Fake News Detection Without Neural Nets
 
-**No neural networks, no gradient descent—just 96 lines of Python.**
+**No neural networks, no gradient descent—just 97 lines of Python.**
 
 [Try it in your browser](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [Download code](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [Official evaluation](evaluation/README.zh-CN.md) · [中文说明](README.zh-CN.md)
 
 How far can short-video fake news detection go with a few dozen lines of code? We measure title–screen text overlap and order, title character structure, and the leading visual component of sampled frames, then combine an explicit mathematical formula with a lightweight bounded ridge residual to classify each video.
 
-On the FakeSV official time-based test split, this 96-line detector reaches **72.87% Macro-F1**, **73.06% accuracy**, and **77.80% AUROC**, outperforming deep learning baselines including Wav2Vec, ViT, CAFE, and TikTec.
+On the FakeSV official time-based test split, this 97-line detector reaches **72.87% Macro-F1**, **73.06% accuracy**, and **77.80% AUROC**, outperforming deep learning baselines including Wav2Vec, ViT, CAFE, and TikTec.
 
-The implementation is compact in code size, fitting cost, and latency. Full inference fits in **96 lines and 4.3 KB** with all 27 constants embedded directly in source, requiring no external weight files and solved in closed form via a linear system. End-to-end CPU inference takes a median of **147.34 ms/video** and a mean of **329.95 ms/video**, including PyAV video decoding and frame-spectrum extraction with screen text supplied by the dataset; all 542 official test videos finish in **11.85 s** across 16 cores.
+The implementation is compact in code size, fitting cost, and latency. Full inference fits in **97 lines and 4.4 KB** with all 27 constants embedded directly in source, requiring no external weight files and solved in closed form via a linear system. End-to-end CPU inference takes a median of **147.34 ms/video** and a mean of **329.95 ms/video**, including PyAV video decoding and frame-spectrum extraction with screen text supplied by the dataset; all 542 official test videos finish in **11.85 s** across 16 cores.
 
 [![Interactive browser demo preview](docs/preview.png)](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)
 
@@ -22,6 +22,7 @@ cd fake-news-detection1-without-neural-nets
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
+# Uses formula + bounded residual by default (pass --no-residual for pure formula only)
 .venv/bin/python detector.py "clip.mp4" --title "Chinese video title" --ocr "Chinese on-screen text"
 ```
 
@@ -38,11 +39,11 @@ Supply the text already extracted from the screen. The script runs stateless sin
 
 ## How it works
 
-1. **Title–OCR alignment (`cov2`, `nov4`, `earlymass`, `head`):** Normalize title and screen text with NFKC, keep CJK characters (`U+3400–U+9FFF`), and measure title 2-gram coverage in OCR, novel OCR 4-grams beyond title, front-weighted match mass, and first match position.
-2. **Title linguistic structure (`tdiv`, `tgini`, `tedge_eff`):** Compute unique-character ratio, character-count Gini coefficient, and node-degree efficiency of the adjacent-character bigram graph.
-3. **Video grayscale spectrum (`principal`):** Sample up to 20 grayscale frames (`64×96`) via PyAV, center each frame by its mean brightness, build the frame Gram matrix $\mathbf{X}\mathbf{X}^\top$, and take its top eigenvalue share $\lambda_{\max}/\sum_k\lambda_k$.
-4. **Stage 1 — Parameter-free formula ([equation.py](equation.py) & [detector.py](detector.py)):** Combines the 8 measurements into a title–screen relation factor and a structure/visual texture factor, whose product gives the base realness score $s_{\mathrm{raw}} \in [0, 1]$.
-5. **Stage 2 — Bounded ridge residual ([detector.py](detector.py), `LIMIT = 0.10`):** Adds 5 lightweight text structure measurements (compressed title/OCR CJK lengths, length balance, and title/OCR digit ratios), appends all 13 squares plus an intercept (27 dimensions total), and fits class-balanced ridge regression (λ = 0.3) in closed form on 2,480 deduplicated training videos to predict $y_{\mathrm{real}} - s_{\mathrm{raw}}$, clipped to `[-0.10, +0.10]`.
+1. **Align title and screen text.** `tokens()` and `terms()` in [detector.py](detector.py) apply NFKC normalization, retain `U+3400–U+9FFF` characters, and compute title 2-gram coverage in screen text (`cov2`), novel screen-text 4-grams (`nov4`), and where shared bigrams first appear (`earlymass`, `head`).
+2. **Measure title structure.** `terms()` in [detector.py](detector.py) computes unique-character ratio (`tdiv`), character-count Gini coefficient (`tgini`), and node-degree efficiency of the adjacent-character bigram graph (`tedge_eff`) to capture linguistic regularity.
+3. **Extract video spectrum.** `spectrum()` in [detector.py](detector.py) decodes up to 20 grayscale frames (`64×96`) via PyAV, centers each frame by mean brightness, builds the frame Gram matrix, and takes its leading eigenvalue share (`principal`) to quantify static/low-rank visual dominance.
+4. **Score with the base formula.** `value()` in [detector.py](detector.py) combines those 8 terms via ratios, harmonic means, and odds into a relation factor and a texture factor, multiplying them into the base realness score $s_{\mathrm{raw}} \in [0, 1]$.
+5. **Fit and apply the bounded residual.** [experiment.py](experiment.py) solves 27 class-balanced ridge-regression constants (intercept, 13 measurements, and their squares; λ = 0.3) in closed form on 2,480 deduplicated training videos and embeds them into [detector.py](detector.py). At inference time, `classify()` clips the residual to `[-0.10, +0.10]` and adds it to $s_{\mathrm{raw}}$ (scores `> 0.5` are labeled real; pass `--no-residual` or `use_residual=False` to run the pure formula alone).
 
 $$
 \begin{aligned}
@@ -52,6 +53,8 @@ s_{\mathrm{raw}} &= \mathrm{relation} \times \mathrm{texture} \in [0, 1]
 \end{aligned}
 $$
 
+The **97 lines** cover the complete standalone inference script ([detector.py](detector.py)), including the CLI, feature extraction, base formula, and all 27 embedded constants. Offline fitting ([experiment.py](experiment.py)) and official split evaluation ([benchmark.py](benchmark.py)) are kept separate.
+
 ## Official test results
 
 | Method | Paradigm | Accuracy | Macro-F1 |
@@ -60,14 +63,14 @@ $$
 | CAFE | Multimodal neural network | 71.99% | 71.01% |
 | ViT | Vision Transformer | 71.34% | 71.04% |
 | TikTec | Multimodal deep learning | 72.21% | 72.03% |
-| **Ours ([detector.py](detector.py), 96 lines)** | **Explicit formula + bounded residual** | **73.06%** | **72.87%** |
+| **Ours ([detector.py](detector.py), 97 lines)** | **Explicit formula + bounded residual** | **73.06%** | **72.87%** |
 | BERT | Pretrained language model | 77.43% | 77.40% |
 | FANVM | Multimodal adversarial learning | 78.89% | 78.41% |
 | SV-FEND | Multimodal Transformer | 80.83% | 80.34% |
 | FakingRecipe | Multimodal deep learning | 85.01% | 85.00% |
 | ExMRD | Multimodal deep learning | 86.34% | 85.99% |
 
-Other baseline scores are taken from published results on the FakeSV official temporal split (archived in [results/published_baselines.csv](results/published_baselines.csv)). Without pretrained language or vision encoders, our detector trails heavier neural models (BERT, FANVM, SV-FEND, FakingRecipe, ExMRD) on deep semantic reasoning, while surpassing Wav2Vec, CAFE, ViT, and TikTec in both Accuracy and Macro-F1 using 96 lines (4.3 KB) of CPU-only Python.
+Other baseline scores are taken from published results on the FakeSV official temporal split (archived in [results/published_baselines.csv](results/published_baselines.csv)). Without pretrained language or vision encoders, our detector trails heavier neural models (BERT, FANVM, SV-FEND, FakingRecipe, ExMRD) on deep semantic reasoning, while surpassing Wav2Vec, CAFE, ViT, and TikTec in both Accuracy and Macro-F1 using 97 lines (4.4 KB) of CPU-only Python.
 
 ### Scope and limitations
 
@@ -97,7 +100,7 @@ Detailed evaluation notes, frozen metrics, and SHA-256 checksums are archived in
 
 ```bibtex
 @misc{fakenews2026formula,
-  title        = {{Fake News Detection Without Neural Nets (Pure Math Edition)}},
+  title        = {{Fake News Detection Without Neural Nets}},
   author       = {Yajie Zhang and Huaiwen Zhang},
   year         = {2026},
   howpublished = {Computer software, GitHub},

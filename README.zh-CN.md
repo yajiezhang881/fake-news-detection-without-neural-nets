@@ -1,14 +1,14 @@
 # 不用神经网络的虚假新闻检测
 
-**不用神经网络，不用梯度下降，仅靠 96 行 Python 代码。**
+**不用神经网络，不用梯度下降，仅靠 97 行 Python 代码。**
 
 [在线体验 Demo](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [下载代码](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [评测与核验](evaluation/README.zh-CN.md) · [English](README.md)
 
 只靠几十行代码，虚假短视频检测能做到什么程度？我们测量标题与屏幕文字的重合和先后位置、标题字符结构以及采样帧的画面主成分，用一条显式数学公式叠加轻量的有界岭回归残差判断新闻真假。
 
-在 FakeSV 官方时间划分测试集上，这套 96 行代码的 Macro-F1 达到 **72.87%**，准确率达到 **73.06%**，AUROC 达到 **77.80%**，超过了 Wav2Vec、ViT、CAFE 和 TikTec 等深度学习基线。
+在 FakeSV 官方时间划分测试集上，这套 97 行代码的 Macro-F1 达到 **72.87%**，准确率达到 **73.06%**，AUROC 达到 **77.80%**，超过了 Wav2Vec、ViT、CAFE 和 TikTec 等深度学习基线。
 
-整套方案在代码体量、求解成本与推理延迟上都足够轻量。完整推理仅 **96 行、4.3 KB**，全部 27 个常数内置于源码中，无需外部权重文件，通过线性方程组一步解析求解即可得到。纯 CPU 端到端推理中位数耗时 **147.34 ms/条**，平均 **329.95 ms/条**，包含 PyAV 视频解码与帧谱提取，屏幕文字由数据集提供；16 核跑完 542 条官方测试视频共耗时 **11.85 秒**。
+整套方案在代码体量、求解成本与推理延迟上都足够轻量。完整推理仅 **97 行、4.4 KB**，全部 27 个常数内置于源码中，无需外部权重文件，通过线性方程组一步解析求解即可得到。纯 CPU 端到端推理中位数耗时 **147.34 ms/条**，平均 **329.95 ms/条**，包含 PyAV 视频解码与帧谱提取，屏幕文字由数据集提供；16 核跑完 542 条官方测试视频共耗时 **11.85 秒**。
 
 [![交互 Demo 预览](docs/preview-zh.png)](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)
 
@@ -22,6 +22,7 @@ cd fake-news-detection1-without-neural-nets
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
+# 默认使用公式 + 有界残差（加 --no-residual 可退回零参数纯公式）
 .venv/bin/python detector.py "clip.mp4" --title "视频标题" --ocr "已提取的屏幕文字"
 ```
 
@@ -38,11 +39,11 @@ print(result["label"], round(result["score_real"], 4), round(result["correction"
 
 ## 工作原理
 
-1. **标题–OCR 跨模态对齐（`cov2`, `nov4`, `earlymass`, `head`）：** 对标题和屏幕文字做 NFKC 归一化并保留 `U+3400–U+9FFF` 汉字，度量标题 2-gram 在 OCR 中的覆盖率、OCR 相对标题的新颖 4-gram 比例、标题信息在 OCR 前段出现的加权质量以及首次命中位置。
-2. **标题语言拓扑结构（`tdiv`, `tgini`, `tedge_eff`）：** 计算标题汉字多样性、字频基尼系数与相邻字符 2-gram 构图的度数有效度。
-3. **视频画面谱特征（`principal`）：** 通过 PyAV 采样最多 20 帧 `64×96` 灰度图，逐帧去均值后构建帧间格拉姆矩阵 $\mathbf{X}\mathbf{X}^\top$，取最大特征值占比 $\lambda_{\max}/\sum_k\lambda_k$ 刻画画面静态/低秩程度。
-4. **第一阶段——无参纯数学公式（[equation.py](equation.py) 与 [detector.py](detector.py)）：** 将上述 8 个特征组合成图文关系项与内容质感项，乘积即为基础真实度分数 $s_{\mathrm{raw}} \in [0, 1]$。
-5. **第二阶段——有界岭回归残差（[detector.py](detector.py)，`LIMIT = 0.10`）：** 补充 5 个轻量文本长度与数字密度量，连同全部 13 项的平方及截距构成 27 维向量，在 2,480 条去重官方训练样本上用类别平衡岭回归（λ = 0.3）一步解析求解残差 $y_{\mathrm{real}} - s_{\mathrm{raw}}$ ，并将修正量强制限幅在 `[-0.10, +0.10]`。
+1. **对齐标题与屏幕文字。** [detector.py](detector.py) 中的 `tokens()` 与 `terms()` 对输入做 NFKC 归一化并保留 `U+3400–U+9FFF` 汉字，计算标题 2-gram 在屏幕文字中的覆盖率（`cov2`）、屏幕文字相对标题的新颖 4-gram 比例（`nov4`），以及共享词首次出现的位置（`earlymass`、`head`）。
+2. **度量标题结构。** [detector.py](detector.py) 中的 `terms()` 统计标题去重汉字占比（`tdiv`）与字频基尼系数（`tgini`），并将相邻字符 2-gram 构图计算节点度数有效度（`tedge_eff`），刻画标题表述的自然度。
+3. **提取视频画面谱。** [detector.py](detector.py) 中的 `spectrum()` 通过 PyAV 采样最多 20 帧 `64×96` 灰度图，逐帧去均值后构建帧间格拉姆矩阵，取最大特征值占比（`principal`）度量画面的静态与低秩程度。
+4. **纯公式初判。** [detector.py](detector.py) 中的 `value()` 使用比值、调和平均与优势比将上述 8 个量组合成图文关系项与质感项，相乘得到基础真实度分数 $s_{\mathrm{raw}} \in [0, 1]$。
+5. **拟合与叠加有界残差。** [experiment.py](experiment.py) 在 2,480 条去重官方训练样本上，用类别平衡岭回归（λ = 0.3）一步解析求解 27 个残差常数（截距 + 13 个测量量及其平方）并内置于 [detector.py](detector.py)。推理时 `classify()` 将残差限幅在 `[-0.10, +0.10]` 叠加回 $s_{\mathrm{raw}}$，大于 `0.5` 判真，否则判假；传入 `--no-residual`（或 `use_residual=False`）可关闭残差，退回纯数学公式。
 
 $$
 \begin{aligned}
@@ -52,6 +53,8 @@ s_{\mathrm{raw}} &= \mathrm{relation} \times \mathrm{texture} \in [0, 1]
 \end{aligned}
 $$
 
+**97 行代码**覆盖 [detector.py](detector.py) 的完整独立推理实现，包含命令行入口、音视频特征提取、数学公式与全部 27 个内置常数。离线拟合（[experiment.py](experiment.py)）与官方划分评测（[benchmark.py](benchmark.py)）单独存放。
+
 ## 官方测试集结果
 
 | 方法 | 技术路线 | Accuracy | Macro-F1 |
@@ -60,14 +63,14 @@ $$
 | CAFE | 多模态神经网络 | 71.99% | 71.01% |
 | ViT | 视觉 Transformer | 71.34% | 71.04% |
 | TikTec | 多模态深度学习 | 72.21% | 72.03% |
-| **本方案（[detector.py](detector.py)，96 行）** | **显式数学公式＋有界残差** | **73.06%** | **72.87%** |
+| **本方案（[detector.py](detector.py)，97 行）** | **显式数学公式＋有界残差** | **73.06%** | **72.87%** |
 | BERT | 预训练语言模型 | 77.43% | 77.40% |
 | FANVM | 多模态对抗学习 | 78.89% | 78.41% |
 | SV-FEND | 多模态 Transformer | 80.83% | 80.34% |
 | FakingRecipe | 多模态深度学习 | 85.01% | 85.00% |
 | ExMRD | 多模态深度学习 | 86.34% | 85.99% |
 
-其余基线成绩引自 FakeSV 及相关论文在官方时间划分上公布的结果（归档于 [results/published_baselines.csv](results/published_baselines.csv)）。本方案不依赖预训练语言或视觉模型，在深度语义理解上仍落后于 BERT、FANVM、SV-FEND、FakingRecipe、ExMRD 等重型深度学习方法，但仅用 96 行 / 4.3 KB 纯 CPU 代码就在双指标上超过了 Wav2Vec、CAFE、ViT 和 TikTec。
+其余基线成绩引自 FakeSV 及相关论文在官方时间划分上公布的结果（归档于 [results/published_baselines.csv](results/published_baselines.csv)）。本方案不依赖预训练语言或视觉模型，在深度语义理解上仍落后于 BERT、FANVM、SV-FEND、FakingRecipe、ExMRD 等重型深度学习方法，但仅用 97 行 / 4.4 KB 纯 CPU 代码就在双指标上超过了 Wav2Vec、CAFE、ViT 和 TikTec。
 
 ### 适用范围与局限性
 
@@ -97,7 +100,7 @@ python3 experiment.py review --research /path/to/sv_math_level3 --data /path/to/
 
 ```bibtex
 @misc{fakenews2026formula,
-  title        = {{Fake News Detection Without Neural Nets (Pure Math Edition)}},
+  title        = {{Fake News Detection Without Neural Nets}},
   author       = {Yajie Zhang and Huaiwen Zhang},
   year         = {2026},
   howpublished = {Computer software, GitHub},
