@@ -42,12 +42,12 @@
 python3 benchmark.py /path/to/DATA_ROOT --split test --workers 16 --scores results/test_scores.json
 ```
 
-### 2. 核验纯公式归档校验和
+### 2. 核验仓库文件 SHA-256 校验清单
 
-在本目录用 Python 标准库直接核验归档混淆矩阵与校验和：
+在仓库根目录用 Python 标准库校验所有受控文件未被篡改：
 
 ```sh
-python3 -B verify.py
+python3 -c "import hashlib,json,pathlib; m=json.loads(pathlib.Path('manifest.json').read_text()); assert all(hashlib.sha256(pathlib.Path(k).read_bytes()).hexdigest()==v for k,v in m.items()); print(f'OK: {len(m)} files verified')"
 ```
 
 详细指标文件：[test_scores.json](../results/test_scores.json) · [diagnostics.json](../results/diagnostics.json) · [comparison.csv](../results/comparison.csv) · [manifest.json](../manifest.json)

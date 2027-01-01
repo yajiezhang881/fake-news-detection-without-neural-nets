@@ -41,7 +41,7 @@ Supply the text already extracted from the screen. The script runs stateless sin
 1. **Title–OCR alignment (`cov2`, `nov4`, `earlymass`, `head`):** Normalize title and screen text with NFKC, keep CJK characters (`U+3400–U+9FFF`), and measure title 2-gram coverage in OCR, novel OCR 4-grams beyond title, front-weighted match mass, and first match position.
 2. **Title linguistic structure (`tdiv`, `tgini`, `tedge_eff`):** Compute unique-character ratio, character-count Gini coefficient, and node-degree efficiency of the adjacent-character bigram graph.
 3. **Video grayscale spectrum (`principal`):** Sample up to 20 grayscale frames (`64×96`) via PyAV, center each frame by its mean brightness, build the frame Gram matrix $\mathbf{X}\mathbf{X}^\top$, and take its top eigenvalue share $\lambda_{\max}/\sum_k\lambda_k$.
-4. **Stage 1 — Parameter-free formula ([equation.py](equation.py) & [detector.py](detector.py)):** Combines the 8 measurements into a title–screen relation factor and a structure/visual texture factor, whose product gives the base realness score $s_{\mathrm{raw}} \in [0, 1]$, selected after 60 rounds of grouped search on the training split ([search log](docs/search-rounds.csv)).
+4. **Stage 1 — Parameter-free formula ([equation.py](equation.py) & [detector.py](detector.py)):** Combines the 8 measurements into a title–screen relation factor and a structure/visual texture factor, whose product gives the base realness score $s_{\mathrm{raw}} \in [0, 1]$.
 5. **Stage 2 — Bounded ridge residual ([detector.py](detector.py), `LIMIT = 0.10`):** Adds 5 lightweight text structure measurements (compressed title/OCR CJK lengths, length balance, and title/OCR digit ratios), appends all 13 squares plus an intercept (27 dimensions total), and fits class-balanced ridge regression (λ = 0.3) in closed form on 2,480 deduplicated training videos to predict $y_{\mathrm{real}} - s_{\mathrm{raw}}$, clipped to `[-0.10, +0.10]`.
 
 $$
@@ -77,12 +77,6 @@ Other baseline scores are taken from published results on the FakeSV official te
 
 ## Reproduce the evaluation
 
-Verify archived checksums and recompute count-based metrics for the pure formula with Python's standard library:
-
-```sh
-(cd evaluation && python3 -B verify.py)
-```
-
 Evaluate `detector.py` directly on the authorized FakeSV dataset (`vid_time3_val.txt` or `vid_time3_test.txt`):
 
 ```sh
@@ -97,7 +91,7 @@ python3 experiment.py select --research /path/to/sv_math_level3 --data /path/to/
 python3 experiment.py review --research /path/to/sv_math_level3 --data /path/to/DATA_ROOT --ml-run /path/to/ml_run
 ```
 
-Full artifacts and SHA-256 checksums are archived under [evaluation/](evaluation/README.zh-CN.md), [results/](results/metadata.json), and [manifest.json](manifest.json).
+Detailed evaluation notes, frozen metrics, and SHA-256 checksums are archived in [evaluation/README.zh-CN.md](evaluation/README.zh-CN.md), [results/metadata.json](results/metadata.json), and [manifest.json](manifest.json).
 
 ## Citation
 

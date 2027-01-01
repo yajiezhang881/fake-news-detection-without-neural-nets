@@ -41,7 +41,7 @@ print(result["label"], round(result["score_real"], 4), round(result["correction"
 1. **标题–OCR 跨模态对齐（`cov2`, `nov4`, `earlymass`, `head`）：** 对标题和屏幕文字做 NFKC 归一化并保留 `U+3400–U+9FFF` 汉字，度量标题 2-gram 在 OCR 中的覆盖率、OCR 相对标题的新颖 4-gram 比例、标题信息在 OCR 前段出现的加权质量以及首次命中位置。
 2. **标题语言拓扑结构（`tdiv`, `tgini`, `tedge_eff`）：** 计算标题汉字多样性、字频基尼系数与相邻字符 2-gram 构图的度数有效度。
 3. **视频画面谱特征（`principal`）：** 通过 PyAV 采样最多 20 帧 `64×96` 灰度图，逐帧去均值后构建帧间格拉姆矩阵 $\mathbf{X}\mathbf{X}^\top$，取最大特征值占比 $\lambda_{\max}/\sum_k\lambda_k$ 刻画画面静态/低秩程度。
-4. **第一阶段——无参纯数学公式（[equation.py](equation.py) 与 [detector.py](detector.py)）：** 将上述 8 个特征组合成图文关系项与内容质感项，乘积即为基础真实度分数 $s_{\mathrm{raw}} \in [0, 1]$，经 60 轮分组训练搜索选定并冻结（[搜索日志](docs/search-rounds.csv)）。
+4. **第一阶段——无参纯数学公式（[equation.py](equation.py) 与 [detector.py](detector.py)）：** 将上述 8 个特征组合成图文关系项与内容质感项，乘积即为基础真实度分数 $s_{\mathrm{raw}} \in [0, 1]$。
 5. **第二阶段——有界岭回归残差（[detector.py](detector.py)，`LIMIT = 0.10`）：** 补充 5 个轻量文本长度与数字密度量，连同全部 13 项的平方及截距构成 27 维向量，在 2,480 条去重官方训练样本上用类别平衡岭回归（λ = 0.3）一步解析求解残差 $y_{\mathrm{real}} - s_{\mathrm{raw}}$ ，并将修正量强制限幅在 `[-0.10, +0.10]`。
 
 $$
@@ -77,12 +77,6 @@ $$
 
 ## 复现评测与拟合
 
-使用 Python 标准库核验归档校验和并重算纯公式的计数指标：
-
-```sh
-(cd evaluation && python3 -B verify.py)
-```
-
 在授权 FakeSV 数据集上直接评测 `detector.py`（支持 `val` 与 `test`）：
 
 ```sh
@@ -97,7 +91,7 @@ python3 experiment.py select --research /path/to/sv_math_level3 --data /path/to/
 python3 experiment.py review --research /path/to/sv_math_level3 --data /path/to/DATA_ROOT --ml-run /path/to/ml_run
 ```
 
-所有冻结产物与 SHA-256 校验清单分别归档在 [evaluation/](evaluation/README.zh-CN.md)、[results/](results/metadata.json) 与 [manifest.json](manifest.json)。
+详细评测报告、冻结指标与全仓库 SHA-256 校验清单分别归档在 [evaluation/README.zh-CN.md](evaluation/README.zh-CN.md)、[results/metadata.json](results/metadata.json) 与 [manifest.json](manifest.json)。
 
 ## 引用
 

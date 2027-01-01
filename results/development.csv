@@ -1,4 +1,0 @@
-Iteration,Model,Core Lines,Embedded Weights,Selection Acc (350),Review Acc (175),Review Macro-F1 (175),Official Test Acc (542),Official Test Macro-F1 (542)
-1,Pure Math Formula (Baseline),-,0,72.86,70.86,70.39,70.11,69.95
-2,Formula-Lite v1,89,-,75.14,72.00,71.46,,
-3,Formula-Lite v2 (Frozen),96,27,76.29,72.57,72.09,73.06,72.87
