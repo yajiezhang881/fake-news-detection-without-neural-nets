@@ -1,4 +1,4 @@
-/* Fake News Detection Without Neural Nets — Clean Client-Side Demo (exact detector.py port) */
+/* Fake News Detection Without Neural Nets — Real-Video Client-Side Demo (exact detector.py port) */
 (function () {
   "use strict";
 
@@ -191,142 +191,39 @@
     return { principal: total > 1e-12 ? eigs[0] / total : 0.5, partial: false };
   }
 
-  // ---------- 3 Clean, Easy-to-Understand Examples ----------
+  // ---------- 3 Real FakeSV Training-Split Videos ----------
   const EXAMPLES = [
     {
-      id: "official_real",
+      id: "real_news",
+      videoUrl: "./examples/real_news.mp4",
       badgeType: "real",
       zhTag: "真实新闻", enTag: "Real News",
-      zhName: "气象预警通报", enName: "Weather Bulletin",
-      zhDesc: "多镜头实拍 · 图文一致", enDesc: "Dynamic shots · Aligned text",
-      kind: "dynamic_news",
-      zhOverlay: "现场报道 · 气象台发布强降雨蓝色预警",
-      enOverlay: "LIVE · Blue rainstorm alert issued",
-      title: "气象台发布强降雨蓝色预警，多地应急部门启动防汛四级响应",
-      ocr: "气象台发布强降雨蓝色预警 预计未来24小时局部降雨量达80毫米 多地应急部门启动防汛四级响应 交警在积水路段开展交通疏导 提醒市民减少外出注意出行安全 气象台持续跟踪最新雨情变化",
+      zhName: "新闻快讯实拍", enName: "News Bulletin",
+      zhDesc: "多镜头实拍 · 图文一致", enDesc: "Multi-shot · Aligned text",
+      title: "朴槿惠新冠检测呈阴性 仍将住院隔离",
+      ocr: "朴槿惠新冠检测呈阴性 仍将住院隔离 \t据韩国《中央日报》\t20日 最新消息,韩国前总统 朴槿惠新冠病毒检测 结果呈阴性 灯 司 \t鉴于曾密切接触新冠患者 朴槿惠今天下午将 被安排入住首尔圣母医院\tUT\tLOT. NO 地地超餐\t20\tEXPDt:\tLOTNo \t并接受一段时间的 隔离观察",
     },
     {
-      id: "clickbait_fake",
+      id: "fake_rumor",
+      videoUrl: "./examples/fake_rumor.mp4",
       badgeType: "fake",
       zhTag: "典型谣言", enTag: "Fake Rumor",
-      zhName: "高速取消免费", enName: "Highway Rumor",
-      zhDesc: "静态配图 · 标题夸大脱节", enDesc: "Static slide · Clickbait",
-      kind: "static_slide",
-      zhOverlay: "静态拼图 · 转发给家人看看！",
-      enOverlay: "STATIC SLIDE · Share with family!",
-      title: "紧急扩散！明天起全国所有高速公路永久取消免费通行政策？真相太惊人了！",
-      ocr: "大家快看 转发给家人 关注我每天分享生活小妙招 记得点赞收藏评论区告诉我你的看法",
+      zhName: "外星文明谣言", enName: "Alien Rumor",
+      zhDesc: "画面偏静 · 标题脱节", enDesc: "Static visuals · Mismatched",
+      title: "要不要主动和外星人接触？霍金曾经警告过人类#涨知识 #不限流 #宇宙 #天文 @抖音小助手",
+      ocr: "100 多颗恒星 凭空消失 是自然消失 还是和外星文明有关? 这背后究竟隐藏着什么",
     },
     {
-      id: "grayzone_flip",
+      id: "borderline_flip",
+      videoUrl: "./examples/borderline_flip.mp4",
       badgeType: "gray",
       zhTag: "边界难例", enTag: "Borderline",
-      zhName: "网传全城停水", enName: "Water-Cut Rumor",
-      zhDesc: "公式摇摆 · 残差精准纠偏", enDesc: "Gray zone · Flipped by residual",
-      kind: "semi_static",
-      zhOverlay: "手持晃动镜头 · 超市货架现场",
-      enOverlay: "HANDHELD · Supermarket aisle clip",
-      title: "网传某市明日起全面停水三天，市民连夜抢购矿泉水超市货架被清空",
-      ocr: "今天晚上去超市看到的 货架空了一大半 网传某市明日起全面停水 大家赶紧多备点水 也不知道是不是真的 转发给家人看看",
+      zhName: "飓风移花接木", enName: "Storm Rumor",
+      zhDesc: "公式摇摆 · 残差纠偏", enDesc: "Gray zone · Residual flip",
+      title: "美国加油(ง •̀_•́)ง",
+      ocr: "美国佛罗里达州 的凤风太壮观了 加油美国 \t加油美国 小 关注热点事件\tO 台风黄蜂",
     },
   ];
-
-  // Generate clean, recognizable video scenes AND extract real 64x96 grayscale frames from them
-  function drawSceneToCanvas(ctx, w, h, kind, k, count, overlayText) {
-    const t = k / Math.max(count - 1, 1);
-    ctx.clearRect(0, 0, w, h);
-
-    if (kind === "dynamic_news") {
-      // 4 distinct TV-news camera cuts -> low principal (~0.30)
-      const shot = Math.floor((k * 4) / count);
-      if (shot === 0) {
-        // News studio blue backdrop + anchor desk
-        const g = ctx.createLinearGradient(0, 0, w, h);
-        g.addColorStop(0, "#1e3a8a"); g.addColorStop(1, "#0f172a");
-        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#38bdf8"; ctx.fillRect(w * 0.08, h * 0.14, w * 0.44, h * 0.44);
-        ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.arc(w * 0.72, h * 0.38, h * 0.12, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(w * 0.58, h * 0.52, w * 0.28, h * 0.26);
-      } else if (shot === 1) {
-        // Rainstorm radar map panning
-        ctx.fillStyle = "#064e3b"; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#22c55e";
-        ctx.beginPath(); ctx.arc(w * (0.25 + 0.45 * t), h * 0.42, h * 0.24, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath(); ctx.arc(w * (0.35 + 0.4 * t), h * 0.48, h * 0.14, 0, Math.PI * 2); ctx.fill();
-      } else if (shot === 2) {
-        // Street rain & moving cars
-        ctx.fillStyle = "#334155"; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#1e293b"; ctx.fillRect(0, h * 0.56, w, h * 0.44);
-        ctx.fillStyle = "#f8fafc";
-        const carX = ((k * 36) % (w + 60)) - 30;
-        ctx.fillRect(carX, h * 0.62, w * 0.22, h * 0.14);
-        ctx.strokeStyle = "rgba(226,232,240,0.45)";
-        ctx.lineWidth = 1.5;
-        for (let r = 0; r < 14; r++) {
-          const rx = ((r * 37 + k * 19) % w), ry = ((r * 23 + k * 13) % (h * 0.7));
-          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 12); ctx.stroke();
-        }
-      } else {
-        // Bright alert graphic card
-        ctx.fillStyle = "#eff6ff"; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#1d4ed8"; ctx.fillRect(w * 0.1, h * 0.18, w * 0.8, h * 0.22);
-        ctx.fillStyle = "#93c5fd"; ctx.fillRect(w * 0.15, h * 0.48, w * 0.7, h * 0.18);
-      }
-    } else if (kind === "static_slide") {
-      // Static clickbait poster with tiny shimmer -> very high principal (>0.95)
-      const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, "#7c2d12"); g.addColorStop(1, "#451a03");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#facc15"; ctx.fillRect(w * 0.12, h * 0.18, w * 0.76, h * 0.18);
-      ctx.fillStyle = "#fef2f2"; ctx.fillRect(w * 0.12, h * 0.42, w * 0.76, h * 0.24);
-      ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(w * 0.82, h * 0.24, h * 0.08, 0, Math.PI * 2); ctx.fill();
-    } else {
-      // Semi-static handheld supermarket aisle with moving shopper -> principal ~0.68
-      ctx.fillStyle = "#1e293b"; ctx.fillRect(0, 0, w, h);
-      for (let row = 0; row < 4; row++) {
-        ctx.fillStyle = "#cbd5e1";
-        ctx.fillRect(w * 0.06, h * (0.12 + row * 0.18), w * 0.88, h * 0.045);
-      }
-      const dx = Math.sin(t * 4.5) * w * 0.22;
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(w * 0.36 + dx, h * 0.28, w * 0.28, h * 0.52);
-      ctx.fillStyle = "#94a3b8";
-      ctx.beginPath(); ctx.arc(w * 0.50 + dx, h * 0.22, h * 0.08, 0, Math.PI * 2); ctx.fill();
-    }
-
-    if (overlayText) {
-      // Clean broadcast-style top badge & bottom caption bar on the visual preview only
-      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-      ctx.fillRect(0, h - 38, w, 38);
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "600 13px 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif";
-      ctx.fillText(overlayText, 14, h - 14);
-      ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
-      ctx.fillRect(w - 72, 10, 60, 22);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "600 11px ui-monospace, monospace";
-      ctx.fillText(`00:${String(k * 2).padStart(2, "0")}`, w - 60, 25);
-    }
-  }
-
-  function synthesizeFrames(kind, count = 16) {
-    const W = 64, H = 96;
-    const off = document.createElement("canvas");
-    off.width = W; off.height = H;
-    const ctx = off.getContext("2d", { willReadFrequently: true });
-    const frames = [];
-    for (let k = 0; k < count; k++) {
-      drawSceneToCanvas(ctx, W, H, kind, k, count, null);
-      const rgba = ctx.getImageData(0, 0, W, H).data;
-      const gray = new Uint8Array(W * H);
-      for (let p = 0; p < W * H; p++) {
-        gray[p] = Math.round(0.299 * rgba[p * 4] + 0.587 * rgba[p * 4 + 1] + 0.114 * rgba[p * 4 + 2]);
-      }
-      frames.push(gray);
-    }
-    return frames;
-  }
 
   function paintGrayFrameToCanvas(canvas, gray, w = 64, h = 96) {
     canvas.width = w; canvas.height = h;
@@ -340,29 +237,45 @@
     ctx.putImageData(img, 0, 0);
   }
 
-  async function sampleUploadedVideo(videoEl, maxFrames = 16) {
+  // Sample real video frames using a hidden offscreen <video> so the visible player never glitches
+  async function sampleVideoFromUrl(url, maxFrames = 16) {
     const W = 64, H = 96;
+    const probe = document.createElement("video");
+    probe.muted = true;
+    probe.playsInline = true;
+    probe.preload = "auto";
+    probe.crossOrigin = "anonymous";
+    probe.src = url;
+
+    await new Promise((resolve, reject) => {
+      const onLoaded = () => { cleanup(); resolve(); };
+      const onErr = () => { cleanup(); reject(new Error("Video load error")); };
+      const cleanup = () => {
+        probe.removeEventListener("loadeddata", onLoaded);
+        probe.removeEventListener("error", onErr);
+      };
+      probe.addEventListener("loadeddata", onLoaded);
+      probe.addEventListener("error", onErr);
+      probe.load();
+    });
+
+    const duration = Number.isFinite(probe.duration) && probe.duration > 0 ? Math.min(probe.duration, 45) : 4;
+    const count = Math.max(4, Math.min(maxFrames, Math.floor(duration * 2) + 4));
     const off = document.createElement("canvas");
     off.width = W; off.height = H;
     const ctx = off.getContext("2d", { willReadFrequently: true });
-    if (videoEl.readyState < 1) {
-      await new Promise((resolve, reject) => {
-        videoEl.onloadedmetadata = resolve;
-        videoEl.onerror = () => reject(new Error("Video decode error"));
-      });
-    }
-    const duration = Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? Math.min(videoEl.duration, 45) : 5;
-    const count = Math.max(4, Math.min(maxFrames, Math.floor(duration * 2) + 4));
     const frames = [];
+
     for (let i = 0; i < count; i++) {
-      const targetTime = Math.min(duration - 0.02, (duration * i) / Math.max(count - 1, 1));
+      const targetTime = Math.min(Math.max(0, duration - 0.05), (duration * i) / Math.max(count - 1, 1));
       await new Promise((resolve) => {
-        const onSeeked = () => { videoEl.removeEventListener("seeked", onSeeked); resolve(); };
-        videoEl.addEventListener("seeked", onSeeked);
-        videoEl.currentTime = Math.max(0, targetTime);
-        setTimeout(resolve, 450);
+        let done = false;
+        const finish = () => { if (!done) { done = true; probe.removeEventListener("seeked", finish); resolve(); } };
+        probe.addEventListener("seeked", finish);
+        probe.currentTime = targetTime;
+        setTimeout(finish, 350);
       });
-      ctx.drawImage(videoEl, 0, 0, W, H);
+      ctx.drawImage(probe, 0, 0, W, H);
       const rgba = ctx.getImageData(0, 0, W, H).data;
       const gray = new Uint8Array(W * H);
       for (let p = 0; p < W * H; p++) {
@@ -370,6 +283,8 @@
       }
       frames.push(gray);
     }
+    probe.removeAttribute("src");
+    probe.load();
     return frames;
   }
 
@@ -377,12 +292,13 @@
   const $ = (id) => document.getElementById(id);
   let lang = "zh";
   let activeExample = null;
-  let uploadedUrl = null;
+  let currentVideoUrl = null;
+  let uploadedBlobUrl = null;
   let cachedFrames = null;
   let cachedSpectrum = null;
   let latestResult = null;
   let lastDecodeMs = 0;
-  let demoAnimTimer = null;
+  let runSeq = 0;
 
   const T = {
     zh: {
@@ -392,10 +308,10 @@
       linkCode: "96 行源码",
       inputHeading: "1. 输入短视频内容",
       uploadLabel: "上传视频",
-      placeholderText: "拖放或上传 MP4/WebM 视频，或点击下方示例直接体验",
+      placeholderText: "拖放或上传 MP4/WebM 视频，或点击下方 FakeSV 真实示例",
       titleLabel: "视频标题",
       ocrLabel: "画面字幕 / OCR 文字",
-      sampleHeading: "快速试玩示例（点击自动填充并检测）",
+      sampleHeading: "FakeSV 真实短视频示例（点击播放并实时检测）",
       runLabel: "开始检测",
       resultHeading: "2. 检测结果",
       waitingText: "选择左侧示例，或上传视频后点击「开始检测」",
@@ -434,10 +350,10 @@
       linkCode: "96-line code",
       inputHeading: "1. Short Video Input",
       uploadLabel: "Upload Video",
-      placeholderText: "Drop or upload an MP4/WebM clip, or click an example below",
+      placeholderText: "Drop or upload an MP4/WebM clip, or click a real FakeSV example below",
       titleLabel: "Video Title",
       ocrLabel: "On-Screen Text (OCR)",
-      sampleHeading: "Quick Examples (click to load & run)",
+      sampleHeading: "Real FakeSV Short Video Examples (click to play & detect)",
       runLabel: "Run Detection",
       resultHeading: "2. Detection Result",
       waitingText: "Pick an example on the left, or upload a video and click Run Detection",
@@ -487,29 +403,7 @@
       ? "https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/blob/main/README.zh-CN.md"
       : "https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets";
     renderExamples();
-    if (activeExample && cachedFrames) startScenePreview(activeExample);
     if (latestResult) renderOutput();
-  }
-
-  function stopAnim() {
-    if (demoAnimTimer) { clearInterval(demoAnimTimer); demoAnimTimer = null; }
-  }
-
-  function startScenePreview(ex) {
-    stopAnim();
-    $("videoEl").hidden = true;
-    $("videoPlaceholder").hidden = true;
-    const c = $("demoCanvas");
-    c.hidden = false;
-    const ctx = c.getContext("2d");
-    let k = 0;
-    const count = 16;
-    const draw = () => {
-      drawSceneToCanvas(ctx, c.width, c.height, ex.kind, k, count, lang === "zh" ? ex.zhOverlay : ex.enOverlay);
-      k = (k + 1) % count;
-    };
-    draw();
-    demoAnimTimer = setInterval(draw, 450);
   }
 
   function renderExamples() {
@@ -530,18 +424,24 @@
     }
   }
 
-  function selectExample(ex) {
+  function showVideoUrl(url) {
+    currentVideoUrl = url;
+    $("videoPlaceholder").hidden = true;
+    const v = $("videoEl");
+    v.hidden = false;
+    v.src = url;
+    v.currentTime = 0;
+    v.load();
+  }
+
+  async function selectExample(ex) {
     activeExample = ex;
-    if (uploadedUrl) { URL.revokeObjectURL(uploadedUrl); uploadedUrl = null; }
+    if (uploadedBlobUrl) { URL.revokeObjectURL(uploadedBlobUrl); uploadedBlobUrl = null; }
     $("titleInput").value = ex.title;
     $("ocrInput").value = ex.ocr;
     renderExamples();
-    const t0 = performance.now();
-    cachedFrames = synthesizeFrames(ex.kind, 16);
-    cachedSpectrum = computeSpectrumFromFrames(cachedFrames);
-    lastDecodeMs = performance.now() - t0;
-    startScenePreview(ex);
-    runScoringOnly();
+    showVideoUrl(ex.videoUrl);
+    await runFullDetection();
   }
 
   function runScoringOnly() {
@@ -555,16 +455,22 @@
   }
 
   async function runFullDetection() {
+    const seq = ++runSeq;
     const t0 = performance.now();
-    if (uploadedUrl) {
-      $("timingPill").textContent = lang === "zh" ? "视频抽帧中..." : "Sampling...";
-      cachedFrames = await sampleUploadedVideo($("videoEl"), 16);
-      cachedSpectrum = computeSpectrumFromFrames(cachedFrames);
-      lastDecodeMs = performance.now() - t0;
-    } else if (activeExample) {
-      cachedFrames = synthesizeFrames(activeExample.kind, 16);
-      cachedSpectrum = computeSpectrumFromFrames(cachedFrames);
-      lastDecodeMs = performance.now() - t0;
+    if (currentVideoUrl) {
+      $("timingPill").textContent = lang === "zh" ? "正在解码视频帧..." : "Decoding video...";
+      try {
+        const frames = await sampleVideoFromUrl(currentVideoUrl, 16);
+        if (seq !== runSeq) return;
+        cachedFrames = frames;
+        cachedSpectrum = computeSpectrumFromFrames(frames);
+        lastDecodeMs = performance.now() - t0;
+      } catch (_) {
+        if (seq !== runSeq) return;
+        cachedFrames = [];
+        cachedSpectrum = { principal: 0.5, partial: true };
+        lastDecodeMs = performance.now() - t0;
+      }
     } else {
       cachedFrames = [];
       cachedSpectrum = { principal: 0.5, partial: true };
@@ -597,8 +503,8 @@
       : tr("noteSafe")(r.formula, r.correction);
 
     $("timingPill").textContent = lang === "zh"
-      ? `耗时 ${(r._ms.decode + r._ms.score).toFixed(1)} ms`
-      : `${(r._ms.decode + r._ms.score).toFixed(1)} ms`;
+      ? `耗时 ${(r._ms.decode + r._ms.score).toFixed(0)} ms`
+      : `${(r._ms.decode + r._ms.score).toFixed(0)} ms`;
 
     // 3 Human-Readable Reason Bars
     const alignVal = Math.max(0, Math.min(1, r._meta.relation));
@@ -668,16 +574,11 @@
 
   function handleFile(file) {
     if (!file) return;
-    stopAnim();
     activeExample = null;
     renderExamples();
-    if (uploadedUrl) URL.revokeObjectURL(uploadedUrl);
-    uploadedUrl = URL.createObjectURL(file);
-    $("demoCanvas").hidden = true;
-    $("videoPlaceholder").hidden = true;
-    const v = $("videoEl");
-    v.src = uploadedUrl;
-    v.hidden = false;
+    if (uploadedBlobUrl) URL.revokeObjectURL(uploadedBlobUrl);
+    uploadedBlobUrl = URL.createObjectURL(file);
+    showVideoUrl(uploadedBlobUrl);
     cachedFrames = null;
     cachedSpectrum = null;
     $("timingPill").textContent = lang === "zh" ? "已上传，点击开始检测" : "Ready";
@@ -688,10 +589,10 @@
   $("uploadBtn").addEventListener("click", () => $("fileInput").click());
   $("fileInput").addEventListener("change", (e) => handleFile(e.target.files[0]));
   $("clearBtn").addEventListener("click", () => {
-    stopAnim(); activeExample = null;
-    if (uploadedUrl) { URL.revokeObjectURL(uploadedUrl); uploadedUrl = null; }
-    $("videoEl").removeAttribute("src"); $("videoEl").hidden = true;
-    $("demoCanvas").hidden = true; $("videoPlaceholder").hidden = false;
+    activeExample = null; currentVideoUrl = null;
+    if (uploadedBlobUrl) { URL.revokeObjectURL(uploadedBlobUrl); uploadedBlobUrl = null; }
+    $("videoEl").removeAttribute("src"); $("videoEl").load(); $("videoEl").hidden = true;
+    $("videoPlaceholder").hidden = false;
     $("titleInput").value = ""; $("ocrInput").value = "";
     cachedFrames = null; cachedSpectrum = null; latestResult = null;
     $("resultWaiting").hidden = false; $("resultBody").hidden = true;

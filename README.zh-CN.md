@@ -14,7 +14,7 @@
 
 ## 浏览器交互 Demo
 
-在线体验地址：**[Hugging Face Spaces](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)**（[Space 源码](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets/tree/main)）。[demo/](demo/) 目录包含这套**零模型下载、100% 本地浏览器运行**的纯静态交互网页（[index.html](demo/index.html)、[style.css](demo/style.css)、[app.js](demo/app.js)、[demo/README.md](demo/README.md)），参考 [OCR Without Neural Nets](https://huggingface.co/spaces/Yesianrohn/ocr-without-neural-nets) 设计。原生 JavaScript 逐位复刻了 `detector.py` 的全部数学计算（NFKC 汉字 n-gram、8 项公式量、`64×96` 灰度抽帧 + Jacobi 特征值谱求解与 27 个内置常数），支持本地上传 MP4/WebM 视频、内置 4 组示例、中英文一键切换以及拖动 `LIMIT (0.00–0.10)` 滑块实时观察灰区翻转，视频全程不离本机。
+在线体验地址：**[Hugging Face Spaces](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)**（[Space 源码](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets/tree/main)）。[demo/](demo/) 目录包含这套**零模型下载、100% 本地浏览器运行**的纯静态交互网页（[index.html](demo/index.html)、[style.css](demo/style.css)、[app.js](demo/app.js)、[demo/README.md](demo/README.md)），参考 [OCR Without Neural Nets](https://huggingface.co/spaces/Yesianrohn/ocr-without-neural-nets) 设计。原生 JavaScript 逐位复刻了 `detector.py` 的全部数学计算（NFKC 汉字 n-gram、8 项公式量、`64×96` 灰度抽帧 + Jacobi 特征值谱求解与 27 个内置常数），支持本地上传 MP4/WebM 视频、内置 3 组 FakeSV 真实短视频示例、中英文一键切换以及拖动 `LIMIT (0.00–0.10)` 滑块实时观察灰区翻转，视频全程不离本机。
 
 也可在本地直接运行：
 

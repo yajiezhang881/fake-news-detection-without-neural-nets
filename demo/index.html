@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fake News Detection Without Neural Nets</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./style.css?v=2">
-<script defer src="./app.js?v=2"></script>
+<link rel="stylesheet" href="./style.css?v=3">
+<script defer src="./app.js?v=3"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -41,10 +41,9 @@
       </div>
 
       <div class="video-box" id="videoBox">
-        <video id="videoEl" controls muted playsinline hidden></video>
-        <canvas id="demoCanvas" width="480" height="240" hidden></canvas>
+        <video id="videoEl" controls muted playsinline preload="auto" hidden></video>
         <div class="video-empty" id="videoPlaceholder">
-          <span id="placeholderText">拖放或上传 MP4/WebM 视频，或点击下方示例直接体验</span>
+          <span id="placeholderText">拖放或上传 MP4/WebM 视频，或点击下方 FakeSV 真实示例</span>
         </div>
       </div>
 
@@ -62,7 +61,7 @@
 
     <section class="panel card">
       <div class="card-head compact">
-        <h2 id="sampleHeading">快速试玩示例（点击自动填充并检测）</h2>
+        <h2 id="sampleHeading">FakeSV 真实短视频示例（点击播放并实时检测）</h2>
       </div>
       <div id="samples" class="samples"></div>
     </section>
