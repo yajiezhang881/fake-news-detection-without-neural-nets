@@ -2,7 +2,7 @@
 
 **不用神经网络，不用梯度下降，仅靠 96 行 Python 代码。**
 
-[交互 Demo](demo/index.html) · [下载代码](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [评测与核验](evaluation/README.zh-CN.md) · [结果汇总](results/comparison.csv) · [English](README.md)
+[在线体验 Demo](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [下载代码](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [评测与核验](evaluation/README.zh-CN.md) · [结果汇总](results/comparison.csv) · [English](README.md)
 
 只靠几十行代码，虚假短视频检测能做到什么程度？我们测量标题与屏幕文字的重合和先后位置、标题字符结构以及采样帧的画面主成分，用一条显式数学公式叠加轻量的有界岭回归残差判断新闻真假。
 
@@ -10,18 +10,18 @@
 
 整套方案在代码体量、求解成本与推理延迟上都足够轻量。完整推理仅 **96 行、4.3 KB**，全部 27 个常数内置于源码中，无需外部权重文件，通过线性方程组一步解析求解即可得到。纯 CPU 端到端推理中位数耗时 **147.34 ms/条**，平均 **329.95 ms/条**，包含 PyAV 视频解码与帧谱提取，屏幕文字由数据集提供；16 核跑完 542 条官方测试视频共耗时 **11.85 秒**。
 
-[![交互 Demo 预览](docs/preview-zh.png)](demo/index.html)
+[![交互 Demo 预览](docs/preview-zh.png)](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)
 
-## 浏览器交互 Demo（可直接部署至 Hugging Face Static Space）
+## 浏览器交互 Demo
 
-[demo/](demo/) 目录提供了一套**零模型下载、100% 本地浏览器运行**的纯静态交互网页（[index.html](demo/index.html)、[style.css](demo/style.css)、[app.js](demo/app.js)、[demo/README.md](demo/README.md)），参考 [OCR Without Neural Nets](https://huggingface.co/spaces/Yesianrohn/ocr-without-neural-nets) 设计。原生 JavaScript 逐位复刻了 `detector.py` 的全部数学计算（NFKC 汉字 n-gram、8 项公式量、`64×96` 灰度抽帧 + Jacobi 特征值谱求解与 27 个内置常数），支持本地上传 MP4/WebM 视频、内置 4 组示例、中英文一键切换以及拖动 `LIMIT (0.00–0.10)` 滑块实时观察灰区翻转，视频全程不离本机。
+在线体验地址：**[Hugging Face Spaces](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)**（[Space 源码](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets/tree/main)）。[demo/](demo/) 目录包含这套**零模型下载、100% 本地浏览器运行**的纯静态交互网页（[index.html](demo/index.html)、[style.css](demo/style.css)、[app.js](demo/app.js)、[demo/README.md](demo/README.md)），参考 [OCR Without Neural Nets](https://huggingface.co/spaces/Yesianrohn/ocr-without-neural-nets) 设计。原生 JavaScript 逐位复刻了 `detector.py` 的全部数学计算（NFKC 汉字 n-gram、8 项公式量、`64×96` 灰度抽帧 + Jacobi 特征值谱求解与 27 个内置常数），支持本地上传 MP4/WebM 视频、内置 4 组示例、中英文一键切换以及拖动 `LIMIT (0.00–0.10)` 滑块实时观察灰区翻转，视频全程不离本机。
+
+也可在本地直接运行：
 
 ```bash
 python3 -m http.server 8000
 # 浏览器打开 http://localhost:8000/demo/index.html?lang=zh
 ```
-
-如需发布到 Hugging Face Spaces，直接将 `demo/` 目录推送至 Static Space 即可（[demo/README.md](demo/README.md) 已预置 `sdk: static` 元数据）。
 
 ## 快速开始
 

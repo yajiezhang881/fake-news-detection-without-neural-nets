@@ -2,7 +2,7 @@
 
 **No neural networks, no gradient descent—just 96 lines of Python.**
 
-[Browser demo](demo/index.html) · [Download code](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [Official evaluation](evaluation/README.zh-CN.md) · [Results](results/comparison.csv) · [中文说明](README.zh-CN.md)
+[Try it in your browser](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [Download code](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [Official evaluation](evaluation/README.zh-CN.md) · [Results](results/comparison.csv) · [中文说明](README.zh-CN.md)
 
 How far can short-video fake news detection go with a few dozen lines of code? We measure title–screen text overlap and order, title character structure, and the leading visual component of sampled frames, then combine an explicit mathematical formula with a lightweight bounded ridge residual to classify each video.
 
@@ -10,18 +10,18 @@ On the FakeSV official time-based test split, this 96-line detector reaches **72
 
 The implementation is compact in code size, fitting cost, and latency. Full inference fits in **96 lines and 4.3 KB** with all 27 constants embedded directly in source, requiring no external weight files and solved in closed form via a linear system. End-to-end CPU inference takes a median of **147.34 ms/video** and a mean of **329.95 ms/video**, including PyAV video decoding and frame-spectrum extraction with screen text supplied by the dataset; all 542 official test videos finish in **11.85 s** across 16 cores.
 
-[![Interactive browser demo preview](docs/preview.png)](demo/index.html)
+[![Interactive browser demo preview](docs/preview.png)](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)
 
-## Browser demo (Hugging Face Static Space ready)
+## Browser demo
 
-The [demo/](demo/) folder contains a zero-download, 100% client-side static web app ([index.html](demo/index.html), [style.css](demo/style.css), [app.js](demo/app.js), [demo/README.md](demo/README.md)) inspired by [OCR Without Neural Nets](https://huggingface.co/spaces/Yesianrohn/ocr-without-neural-nets). It faithfully ports the exact mathematics of `detector.py` (NFKC CJK n-grams, 8 formula terms, `64×96` grayscale frame sampling + Jacobi Gram eigensolver, and all 27 embedded weights) in native JavaScript—uploaded videos stay on your device.
+Try the live demo directly at **[Hugging Face Spaces](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)** ([Space source](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets/tree/main)). The [demo/](demo/) folder contains the same zero-download, 100% client-side static web app ([index.html](demo/index.html), [style.css](demo/style.css), [app.js](demo/app.js), [demo/README.md](demo/README.md)) inspired by [OCR Without Neural Nets](https://huggingface.co/spaces/Yesianrohn/ocr-without-neural-nets). It faithfully ports the exact mathematics of `detector.py` (NFKC CJK n-grams, 8 formula terms, `64×96` grayscale frame sampling + Jacobi Gram eigensolver, and all 27 embedded weights) in native JavaScript—uploaded videos stay on your device.
+
+You can also run it locally:
 
 ```bash
 python3 -m http.server 8000
 # Open http://localhost:8000/demo/index.html
 ```
-
-To deploy online, push `demo/` directly to a Hugging Face Static Space (`sdk: static` is pre-configured in [demo/README.md](demo/README.md)).
 
 ## Quick start
 
