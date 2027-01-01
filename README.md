@@ -2,7 +2,7 @@
 
 **No neural networks, no gradient descent—just 97 lines of Python.**
 
-[Try it in your browser](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [Download code](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [Official evaluation](evaluation/README.zh-CN.md) · [中文说明](README.zh-CN.md)
+[Try it in your browser](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [Download code](https://github.com/yajiezhang881/fake-news-detection-without-neural-nets/archive/refs/heads/main.zip) · [Official evaluation](evaluation/README.zh-CN.md) · [中文说明](README.zh-CN.md)
 
 How far can short-video fake news detection go with a few dozen lines of code? We measure title–screen text overlap and order, title character structure, and the leading visual component of sampled frames, then combine an explicit mathematical formula with a lightweight bounded ridge residual to classify each video.
 
@@ -17,8 +17,8 @@ The implementation is compact in code size, fitting cost, and latency. Full infe
 Install the pinned dependencies (`numpy==2.2.6`, `av==17.1.0`) with Python 3.10 or later:
 
 ```sh
-git clone https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets.git
-cd fake-news-detection1-without-neural-nets
+git clone https://github.com/yajiezhang881/fake-news-detection-without-neural-nets.git
+cd fake-news-detection-without-neural-nets
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
@@ -105,6 +105,6 @@ Detailed evaluation notes, frozen metrics, and SHA-256 checksums are archived in
   author       = {Yajie Zhang and Huaiwen Zhang},
   year         = {2026},
   howpublished = {Computer software, GitHub},
-  url          = {https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets}
+  url          = {https://github.com/yajiezhang881/fake-news-detection-without-neural-nets}
 }
 ```

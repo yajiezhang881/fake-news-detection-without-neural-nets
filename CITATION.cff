@@ -7,5 +7,5 @@ authors:
     family-names: "Zhang"
   - given-names: "Huaiwen"
     family-names: "Zhang"
-repository-code: "https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets"
+repository-code: "https://github.com/yajiezhang881/fake-news-detection-without-neural-nets"
 license: MIT

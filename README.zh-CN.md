@@ -2,7 +2,7 @@
 
 **不用神经网络，不用梯度下降，仅靠 97 行 Python 代码。**
 
-[在线体验 Demo](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [下载代码](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [评测与核验](evaluation/README.zh-CN.md) · [English](README.md)
+[在线体验 Demo](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [下载代码](https://github.com/yajiezhang881/fake-news-detection-without-neural-nets/archive/refs/heads/main.zip) · [评测与核验](evaluation/README.zh-CN.md) · [English](README.md)
 
 只靠几十行代码，虚假短视频检测能做到什么程度？我们测量标题与屏幕文字的重合和先后位置、标题字符结构以及采样帧的画面主成分，用一条显式数学公式叠加轻量的有界岭回归残差判断新闻真假。
 
@@ -17,8 +17,8 @@
 在 Python 3.10 及以上版本中安装锁定依赖（`numpy==2.2.6`、`av==17.1.0`）：
 
 ```sh
-git clone https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets.git
-cd fake-news-detection1-without-neural-nets
+git clone https://github.com/yajiezhang881/fake-news-detection-without-neural-nets.git
+cd fake-news-detection-without-neural-nets
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
@@ -105,6 +105,6 @@ python3 experiment.py /path/to/DATA_ROOT --workers 16 --grid --output results/re
   author       = {Yajie Zhang and Huaiwen Zhang},
   year         = {2026},
   howpublished = {Computer software, GitHub},
-  url          = {https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets}
+  url          = {https://github.com/yajiezhang881/fake-news-detection-without-neural-nets}
 }
 ```
