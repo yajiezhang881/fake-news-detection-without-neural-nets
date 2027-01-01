@@ -82,10 +82,9 @@ print(result["label"], round(result["score_real"], 4), round(result["correction"
 
 | 方法 | 代码 / 形态 | Macro-F1 | 准确率 | 假新闻精确率 | 假新闻召回率 | AUROC |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| Level 3：纯数学公式（[equation.py](equation.py)） | 78 行（0 参数） | 69.95% | 70.11% | 75.54% | 69.08% | 76.56% |
+| 纯数学公式（[equation.py](equation.py)） | 78 行（0 参数） | 69.95% | 70.11% | 75.54% | 69.08% | 76.56% |
 | **公式 + 有界残差（[detector.py](detector.py)）** | **96 行 / 4.3 KB（27 常数）** | **72.87%** | **73.06%** | **77.82%** | **72.70%** | — |
-| Level 2（初版，44 轮） | 规则集（含音频） | 73.56% | 73.80% | 77.93% | 74.34% | 73.06% |
-| Level 2（+60 轮） | 规则集（含音频） | 77.99% | 78.23% | 81.63% | 78.95% | 76.37% |
+| 规则集方案 | 规则集（含音频） | 77.99% | 78.23% | 81.63% | 78.95% | 76.37% |
 | 传统机器学习（完整输入） | 外部模型（含音频） | 83.88% | 84.32% | 83.49% | 89.80% | 92.01% |
 
 **`detector.py` 关键诊断**（详见 [results/test_scores.json](results/test_scores.json) 与 [results/diagnostics.json](results/diagnostics.json)）：
@@ -93,7 +92,7 @@ print(result["label"], round(result["score_real"], 4), round(result["correction"
 - **残差净收益**：共翻转 42 条预测，**改对 29 条、改错 13 条（净增 +16 条）**；真/假两类召回均衡（`73.53%` vs. `72.70%`）。
 - **CPU 推理速度**：端到端（含 PyAV 视频解码）单视频中位数 **147.3 ms**（均值 `330.0 ms`）；16 进程跑完 542 条视频共 **11.85 秒**。
 
-分主题评测与指标明细见 [evaluation/metrics.csv](evaluation/metrics.csv)，版本演进见 [results/development.csv](results/development.csv)。
+分主题评测与指标明细见 [evaluation/metrics.csv](evaluation/metrics.csv)。
 
 ### 适用范围与局限性
 

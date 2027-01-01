@@ -82,10 +82,9 @@ All rows evaluate the exact same **542 videos** from the FakeSV official time-ba
 
 | Method | Lines / Size | Macro-F1 | Accuracy | Precision | Recall | AUROC |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| Level 3: Pure Math Formula ([equation.py](equation.py)) | 78 lines (0 params) | 69.95% | 70.11% | 75.54% | 69.08% | 76.56% |
+| Pure Math Formula ([equation.py](equation.py)) | 78 lines (0 params) | 69.95% | 70.11% | 75.54% | 69.08% | 76.56% |
 | **Formula + Bounded Residual ([detector.py](detector.py))** | **96 lines / 4.3 KB (27 floats)** | **72.87%** | **73.06%** | **77.82%** | **72.70%** | — |
-| Level 2 (initial, 44 rounds) | Rule set (+audio) | 73.56% | 73.80% | 77.93% | 74.34% | 73.06% |
-| Level 2 (+60 rounds) | Rule set (+audio) | 77.99% | 78.23% | 81.63% | 78.95% | 76.37% |
+| Rule-Based System | Rule set (+audio) | 77.99% | 78.23% | 81.63% | 78.95% | 76.37% |
 | Classical ML (full input) | Model file (+audio) | 83.88% | 84.32% | 83.49% | 89.80% | 92.01% |
 
 Highlights for **`detector.py`** ([results/test_scores.json](results/test_scores.json), [results/diagnostics.json](results/diagnostics.json)):
@@ -93,7 +92,7 @@ Highlights for **`detector.py`** ([results/test_scores.json](results/test_scores
 - **Residual impact:** Flips 42 of 542 test predictions (**29 fixed vs. 13 introduced**, net **+16** correct videos); balanced class recall (`73.53%` Real vs. `72.70%` Fake).
 - **CPU latency:** **147.3 ms** median (`330.0 ms` mean) per video end-to-end including PyAV decoding; all 542 videos finish in **11.85 s** across 16 CPU workers.
 
-See [evaluation/metrics.csv](evaluation/metrics.csv) for per-topic results and [results/development.csv](results/development.csv) for iteration history.
+See [evaluation/metrics.csv](evaluation/metrics.csv) for per-topic results.
 
 ### Scope and limitations
 
