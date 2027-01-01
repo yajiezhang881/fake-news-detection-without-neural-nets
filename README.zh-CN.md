@@ -87,11 +87,12 @@ python3 benchmark.py /path/to/DATA_ROOT --split test --smoke --workers 2
 python3 benchmark.py /path/to/DATA_ROOT --split test --workers 16 --scores results/test_scores.json
 ```
 
-复现离线残差拟合与冻结复核：
+仅凭官方 FakeSV 数据集目录直接复现 27 个残差常数的离线拟合与验证（无需额外私有缓存，可选加 `--grid` 运行全部 225 组超参数搜索）：
 
 ```sh
-python3 experiment.py select --research /path/to/sv_math_level3 --data /path/to/DATA_ROOT --ml-run /path/to/ml_run
-python3 experiment.py review --research /path/to/sv_math_level3 --data /path/to/DATA_ROOT --ml-run /path/to/ml_run
+python3 experiment.py /path/to/DATA_ROOT --workers 16 --output results/refit.json
+# 可选：加入 --grid 在验证集上复现完整超参数网格搜索
+python3 experiment.py /path/to/DATA_ROOT --workers 16 --grid --output results/refit_grid.json
 ```
 
 详细评测报告、冻结指标与全仓库 SHA-256 校验清单分别归档在 [evaluation/README.zh-CN.md](evaluation/README.zh-CN.md)、[results/metadata.json](results/metadata.json) 与 [manifest.json](manifest.json)。

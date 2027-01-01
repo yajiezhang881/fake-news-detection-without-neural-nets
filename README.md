@@ -87,11 +87,12 @@ python3 benchmark.py /path/to/DATA_ROOT --split test --smoke --workers 2
 python3 benchmark.py /path/to/DATA_ROOT --split test --workers 16 --scores results/test_scores.json
 ```
 
-Refit and review the bounded ridge residual:
+Refit the 27 bounded ridge residual constants directly from the official FakeSV `DATA_ROOT` (standalone, no private cache required; optionally pass `--grid` to run the full 225-candidate validation search):
 
 ```sh
-python3 experiment.py select --research /path/to/sv_math_level3 --data /path/to/DATA_ROOT --ml-run /path/to/ml_run
-python3 experiment.py review --research /path/to/sv_math_level3 --data /path/to/DATA_ROOT --ml-run /path/to/ml_run
+python3 experiment.py /path/to/DATA_ROOT --workers 16 --output results/refit.json
+# Optional: add --grid to run the full hyperparameter grid search on val
+python3 experiment.py /path/to/DATA_ROOT --workers 16 --grid --output results/refit_grid.json
 ```
 
 Detailed evaluation notes, frozen metrics, and SHA-256 checksums are archived in [evaluation/README.zh-CN.md](evaluation/README.zh-CN.md), [results/metadata.json](results/metadata.json), and [manifest.json](manifest.json).
