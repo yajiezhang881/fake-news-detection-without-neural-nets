@@ -303,7 +303,7 @@
   const T = {
     zh: {
       locale: "EN",
-      mainTitle: "不用神经网络的虚假新闻检测",
+      mainTitle: "Fake News Detection Without Neural Nets",
       taglineText: "仅靠 96 行 Python 代码，零神经网络，在浏览器本地直接运行。",
       linkCode: "96 行源码",
       inputHeading: "1. 输入短视频内容",
