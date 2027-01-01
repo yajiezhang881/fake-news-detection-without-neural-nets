@@ -2,11 +2,11 @@
 
 **No neural networks, no gradient descent—just 96 lines of Python.**
 
-[Try it in your browser](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [Download code](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [Official evaluation](evaluation/README.zh-CN.md) · [Results](results/comparison.csv) · [中文说明](README.zh-CN.md)
+[Try it in your browser](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [Download code](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [Official evaluation](evaluation/README.zh-CN.md) · [中文说明](README.zh-CN.md)
 
 How far can short-video fake news detection go with a few dozen lines of code? We measure title–screen text overlap and order, title character structure, and the leading visual component of sampled frames, then combine an explicit mathematical formula with a lightweight bounded ridge residual to classify each video.
 
-On the FakeSV official time-based test split, this 96-line detector reaches **72.87% Macro-F1** and **73.06% accuracy**, outperforming deep learning baselines including Wav2Vec, ViT, CAFE, and TikTec.
+On the FakeSV official time-based test split, this 96-line detector reaches **72.87% Macro-F1**, **73.06% accuracy**, and **77.80% AUROC**, outperforming deep learning baselines including Wav2Vec, ViT, CAFE, and TikTec.
 
 The implementation is compact in code size, fitting cost, and latency. Full inference fits in **96 lines and 4.3 KB** with all 27 constants embedded directly in source, requiring no external weight files and solved in closed form via a linear system. End-to-end CPU inference takes a median of **147.34 ms/video** and a mean of **329.95 ms/video**, including PyAV video decoding and frame-spectrum extraction with screen text supplied by the dataset; all 542 official test videos finish in **11.85 s** across 16 cores.
 

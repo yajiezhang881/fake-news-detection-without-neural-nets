@@ -2,11 +2,11 @@
 
 **不用神经网络，不用梯度下降，仅靠 96 行 Python 代码。**
 
-[在线体验 Demo](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [下载代码](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [评测与核验](evaluation/README.zh-CN.md) · [结果汇总](results/comparison.csv) · [English](README.md)
+[在线体验 Demo](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets) · [下载代码](https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/archive/refs/heads/main.zip) · [评测与核验](evaluation/README.zh-CN.md) · [English](README.md)
 
 只靠几十行代码，虚假短视频检测能做到什么程度？我们测量标题与屏幕文字的重合和先后位置、标题字符结构以及采样帧的画面主成分，用一条显式数学公式叠加轻量的有界岭回归残差判断新闻真假。
 
-在 FakeSV 官方时间划分测试集上，这套 96 行代码的 Macro-F1 达到 **72.87%**，准确率达到 **73.06%**，超过了 Wav2Vec、ViT、CAFE 和 TikTec 等深度学习基线。
+在 FakeSV 官方时间划分测试集上，这套 96 行代码的 Macro-F1 达到 **72.87%**，准确率达到 **73.06%**，AUROC 达到 **77.80%**，超过了 Wav2Vec、ViT、CAFE 和 TikTec 等深度学习基线。
 
 整套方案在代码体量、求解成本与推理延迟上都足够轻量。完整推理仅 **96 行、4.3 KB**，全部 27 个常数内置于源码中，无需外部权重文件，通过线性方程组一步解析求解即可得到。纯 CPU 端到端推理中位数耗时 **147.34 ms/条**，平均 **329.95 ms/条**，包含 PyAV 视频解码与帧谱提取，屏幕文字由数据集提供；16 核跑完 542 条官方测试视频共耗时 **11.85 秒**。
 

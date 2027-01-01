@@ -8,7 +8,7 @@
     "equation.py": 78,
     "detector.py": 96,
     "experiment.py": 173,
-    "benchmark.py": 170
+    "benchmark.py": 178
   },
   "training": {
     "dataset": "FakeSV (vid_time3_train.txt, deduplicated)",
@@ -47,6 +47,7 @@
     "official_test_n": 542,
     "official_test_accuracy": 0.7306273062730627,
     "official_test_macro_f1": 0.7286729207812157,
+    "official_test_auroc": 0.777954,
     "per_video_ms_p50": 147.34,
     "per_video_ms_mean": 329.95,
     "per_video_ms_p95": 1140.94

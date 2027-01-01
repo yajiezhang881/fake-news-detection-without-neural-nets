@@ -34,9 +34,10 @@ def _run_one(item):
     )
 
 
-def compute_metrics(y, pred):
+def compute_metrics(y, pred, score_fake):
     y = np.asarray(y, dtype=int)
     pred = np.asarray(pred, dtype=int)
+    s = np.asarray(score_fake, dtype=float)
     tn, fp, fn, tp = np.bincount(2 * y + pred, minlength=4).tolist()
     n = len(y)
     acc = (tn + tp) / n if n else 0.0
@@ -46,12 +47,19 @@ def compute_metrics(y, pred):
     p1 = tp / (tp + fp) if (tp + fp) else 0.0
     r1 = tp / (tp + fn) if (tp + fn) else 0.0
     f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0
+    pos, neg = s[y == 1], s[y == 0]
+    if len(pos) and len(neg):
+        diff = pos[:, None] - neg[None, :]
+        auroc = float((diff > 0).mean() + 0.5 * (diff == 0).mean())
+    else:
+        auroc = None
     return dict(
         n=n,
         cm=dict(tn_real_ok=tn, fp_real_as_fake=fp, fn_fake_as_real=fn, tp_fake_ok=tp),
         correct=tn + tp,
         accuracy=acc,
         macro_f1=0.5 * (f0 + f1),
+        auroc=auroc,
         real_0=dict(precision=p0, recall=r0, f1=f0, support=tn + fp),
         fake_1=dict(precision=p1, recall=r1, f1=f1, support=fn + tp),
     )
@@ -136,8 +144,8 @@ def main():
         missing_video_files=sum(not o["exists"] for o in outputs),
         partial_decode_count=sum(o["partial_decode"] for o in outputs),
         class_counts=dict(real_0=int((y == 0).sum()), fake_1=int((y == 1).sum())),
-        lite_v2=compute_metrics(y, pred_lite),
-        raw_formula=compute_metrics(y, pred_raw),
+        lite_v2=compute_metrics(y, pred_lite, [1.0 - o["score_real"] for o in outputs]),
+        raw_formula=compute_metrics(y, pred_raw, [1.0 - o["formula"] for o in outputs]),
         delta=dict(
             fixed=int(((pred_raw != y) & (pred_lite == y)).sum()),
             introduced=int(((pred_raw == y) & (pred_lite != y)).sum()),
