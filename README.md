@@ -42,14 +42,20 @@ Supply the text already extracted from the screen. The script runs stateless sin
 2. **Title linguistic structure (`tdiv`, `tgini`, `tedge_eff`):** Compute unique-character ratio, character-count Gini coefficient, and node-degree efficiency of the adjacent-character bigram graph.
 3. **Video grayscale spectrum (`principal`):** Sample up to 20 grayscale frames (`64×96`) via PyAV, center each frame by its mean brightness, build the frame Gram matrix $\mathbf{X}\mathbf{X}^\top$, and take its top eigenvalue share $\lambda_{\max}/\sum_k\lambda_k$.
 4. **Stage 1 — Parameter-free formula ([equation.py](equation.py) & [detector.py](detector.py)):**
-   $$\text{relation} = \sqrt{\operatorname{harmonic}(\text{cov2},\,\text{nov4}) \cdot \operatorname{ratio}(\text{earlymass},\,\text{head})}$$
-   $$\text{texture} = \operatorname{harmonic}\big(\operatorname{odds}(\text{tdiv},\,\text{tgini}),\; \operatorname{odds}(\text{tedge\_eff},\,\text{principal})\big)$$
-   $$s_{\text{raw}} = \text{relation} \times \text{texture} \in [0, 1]$$
+
+   ```math
+   \begin{aligned}
+   \mathrm{relation} &= \sqrt{\mathrm{harmonic}(\mathrm{cov2},\,\mathrm{nov4}) \cdot \mathrm{ratio}(\mathrm{earlymass},\,\mathrm{head})} \\
+   \mathrm{texture} &= \mathrm{harmonic}\bigl(\mathrm{odds}(\mathrm{tdiv},\,\mathrm{tgini}),\;\mathrm{odds}(\mathrm{tedge\_eff},\,\mathrm{principal})\bigr) \\
+   s_{\mathrm{raw}} &= \mathrm{relation} \times \mathrm{texture} \in [0, 1]
+   \end{aligned}
+   ```
+
    Selected after 60 rounds of grouped search on the training split ([search log](docs/search-rounds.csv)).
 5. **Stage 2 — Bounded ridge residual ([detector.py](detector.py), `LIMIT = 0.10`):**
-   Adds 5 lightweight text structure measurements (compressed title/OCR CJK lengths, length balance, and title/OCR digit ratios), appends all 13 squares plus an intercept (27 dimensions total), and fits class-balanced ridge regression ($\lambda = 0.3$) in closed form on 2,480 deduplicated training videos to predict $y_{\text{real}} - s_{\text{raw}}$. The output is clipped to $[-0.10, +0.10]$:
-   - Outside $[0.40, 0.60]$, the formula's decision **never flips** (strictly formula-first).
-   - Inside the uncertain gray zone $[0.40, 0.60]$ (131 test videos), accuracy jumps from **51.15% → 63.36% (+12.21%)**.
+   Adds 5 lightweight text structure measurements (compressed title/OCR CJK lengths, length balance, and title/OCR digit ratios), appends all 13 squares plus an intercept (27 dimensions total), and fits class-balanced ridge regression (λ = 0.3) in closed form on 2,480 deduplicated training videos to predict $y_{\mathrm{real}} - s_{\mathrm{raw}}$. The output is clipped to `[-0.10, +0.10]`:
+   - Outside `[0.40, 0.60]`, the formula's decision **never flips** (strictly formula-first).
+   - Inside the uncertain gray zone `[0.40, 0.60]` (131 test videos), accuracy jumps from **51.15% → 63.36% (+12.21%)**.
 
 ## Official test results (542 videos)
 

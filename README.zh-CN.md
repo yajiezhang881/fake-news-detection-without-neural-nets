@@ -42,14 +42,20 @@ print(result["label"], round(result["score_real"], 4), round(result["correction"
 2. **标题语言拓扑结构（`tdiv`, `tgini`, `tedge_eff`）：** 计算标题汉字多样性、字频基尼系数与相邻字符 2-gram 构图的度数有效度。
 3. **视频画面谱特征（`principal`）：** 通过 PyAV 采样最多 20 帧 `64×96` 灰度图，逐帧去均值后构建帧间格拉姆矩阵 $\mathbf{X}\mathbf{X}^\top$，取最大特征值占比 $\lambda_{\max}/\sum_k\lambda_k$ 刻画画面静态/低秩程度。
 4. **第一阶段——无参纯数学公式（[equation.py](equation.py) 与 [detector.py](detector.py)）：**
-   $$\text{relation} = \sqrt{\operatorname{harmonic}(\text{cov2},\,\text{nov4}) \cdot \operatorname{ratio}(\text{earlymass},\,\text{head})}$$
-   $$\text{texture} = \operatorname{harmonic}\big(\operatorname{odds}(\text{tdiv},\,\text{tgini}),\; \operatorname{odds}(\text{tedge\_eff},\,\text{principal})\big)$$
-   $$s_{\text{raw}} = \text{relation} \times \text{texture} \in [0, 1]$$
+
+   ```math
+   \begin{aligned}
+   \mathrm{relation} &= \sqrt{\mathrm{harmonic}(\mathrm{cov2},\,\mathrm{nov4}) \cdot \mathrm{ratio}(\mathrm{earlymass},\,\mathrm{head})} \\
+   \mathrm{texture} &= \mathrm{harmonic}\bigl(\mathrm{odds}(\mathrm{tdiv},\,\mathrm{tgini}),\;\mathrm{odds}(\mathrm{tedge\_eff},\,\mathrm{principal})\bigr) \\
+   s_{\mathrm{raw}} &= \mathrm{relation} \times \mathrm{texture} \in [0, 1]
+   \end{aligned}
+   ```
+
    经 60 轮分组训练搜索选定并冻结（[搜索日志](docs/search-rounds.csv)）。
 5. **第二阶段——有界岭回归残差（[detector.py](detector.py)，`LIMIT = 0.10`）：**
-   补充 5 个轻量文本长度与数字密度量，连同全部 13 项的平方及截距构成 27 维向量，在 2,480 条去重官方训练样本上用类别平衡岭回归（$\lambda = 0.3$）一步解析求解残差 $y_{\text{real}} - s_{\text{raw}}$，并将修正量强制限幅在 $[-0.10, +0.10]$：
-   - 原公式分数在 $[0.40, 0.60]$ 之外时，**绝对不会翻转原公式判定**；
-   - 在 $[0.40, 0.60]$ 灰区（131 条测试视频）内，准确率从 **51.15% 跃升至 63.36%（+12.21%）**。
+   补充 5 个轻量文本长度与数字密度量，连同全部 13 项的平方及截距构成 27 维向量，在 2,480 条去重官方训练样本上用类别平衡岭回归（λ = 0.3）一步解析求解残差 $y_{\mathrm{real}} - s_{\mathrm{raw}}$ ，并将修正量强制限幅在 `[-0.10, +0.10]`：
+   - 原公式分数在 `[0.40, 0.60]` 之外时，**绝对不会翻转原公式判定**；
+   - 在 `[0.40, 0.60]` 灰区（131 条测试视频）内，准确率从 **51.15% 跃升至 63.36%（+12.21%）**。
 
 ## 官方测试集结果（542 条）
 
