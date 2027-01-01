@@ -12,17 +12,6 @@ The implementation is compact in code size, fitting cost, and latency. Full infe
 
 [![Interactive browser demo preview](docs/preview.png)](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)
 
-## Browser demo
-
-Try the live demo directly at **[Hugging Face Spaces](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)** ([Space source](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets/tree/main)). The [demo/](demo/) folder contains the same zero-download, 100% client-side static web app ([index.html](demo/index.html), [style.css](demo/style.css), [app.js](demo/app.js), [demo/README.md](demo/README.md)) inspired by [OCR Without Neural Nets](https://huggingface.co/spaces/Yesianrohn/ocr-without-neural-nets). It faithfully ports the exact mathematics of `detector.py` (NFKC CJK n-grams, 8 formula terms, `64×96` grayscale frame sampling + Jacobi Gram eigensolver, and all 27 embedded weights) in native JavaScript—uploaded videos stay on your device.
-
-You can also run it locally:
-
-```bash
-python3 -m http.server 8000
-# Open http://localhost:8000/demo/index.html
-```
-
 ## Quick start
 
 Install the pinned dependencies (`numpy==2.2.6`, `av==17.1.0`) with Python 3.10 or later:
