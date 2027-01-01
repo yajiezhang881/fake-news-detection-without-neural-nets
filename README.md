@@ -41,23 +41,18 @@ Supply the text already extracted from the screen. The script runs stateless sin
 1. **Title–OCR alignment (`cov2`, `nov4`, `earlymass`, `head`):** Normalize title and screen text with NFKC, keep CJK characters (`U+3400–U+9FFF`), and measure title 2-gram coverage in OCR, novel OCR 4-grams beyond title, front-weighted match mass, and first match position.
 2. **Title linguistic structure (`tdiv`, `tgini`, `tedge_eff`):** Compute unique-character ratio, character-count Gini coefficient, and node-degree efficiency of the adjacent-character bigram graph.
 3. **Video grayscale spectrum (`principal`):** Sample up to 20 grayscale frames (`64×96`) via PyAV, center each frame by its mean brightness, build the frame Gram matrix $\mathbf{X}\mathbf{X}^\top$, and take its top eigenvalue share $\lambda_{\max}/\sum_k\lambda_k$.
-4. **Stage 1 — Parameter-free formula ([equation.py](equation.py) & [detector.py](detector.py)):**
+4. **Stage 1 — Parameter-free formula ([equation.py](equation.py) & [detector.py](detector.py)):** Combines the 8 measurements into a title–screen relation factor and a structure/visual texture factor, whose product gives the base realness score $s_{\mathrm{raw}} \in [0, 1]$, selected after 60 rounds of grouped search on the training split ([search log](docs/search-rounds.csv)).
+5. **Stage 2 — Bounded ridge residual ([detector.py](detector.py), `LIMIT = 0.10`):** Adds 5 lightweight text structure measurements (compressed title/OCR CJK lengths, length balance, and title/OCR digit ratios), appends all 13 squares plus an intercept (27 dimensions total), and fits class-balanced ridge regression (λ = 0.3) in closed form on 2,480 deduplicated training videos to predict $y_{\mathrm{real}} - s_{\mathrm{raw}}$, clipped to `[-0.10, +0.10]`.
 
-   ```math
-   \begin{aligned}
-   \mathrm{relation} &= \sqrt{\mathrm{harmonic}(\mathrm{cov2},\,\mathrm{nov4}) \cdot \mathrm{ratio}(\mathrm{earlymass},\,\mathrm{head})} \\
-   \mathrm{texture} &= \mathrm{harmonic}\bigl(\mathrm{odds}(\mathrm{tdiv},\,\mathrm{tgini}),\;\mathrm{odds}(\mathrm{tedge\_eff},\,\mathrm{principal})\bigr) \\
-   s_{\mathrm{raw}} &= \mathrm{relation} \times \mathrm{texture} \in [0, 1]
-   \end{aligned}
-   ```
+$$
+\begin{aligned}
+\mathrm{relation} &= \sqrt{\mathrm{harmonic}(\mathrm{cov2}, \mathrm{nov4}) \cdot \mathrm{ratio}(\mathrm{earlymass}, \mathrm{head})} \\
+\mathrm{texture} &= \mathrm{harmonic}\bigl(\mathrm{odds}(\mathrm{tdiv}, \mathrm{tgini}),\ \mathrm{odds}(\mathrm{tedge\_eff}, \mathrm{principal})\bigr) \\
+s_{\mathrm{raw}} &= \mathrm{relation} \times \mathrm{texture} \in [0, 1]
+\end{aligned}
+$$
 
-   Selected after 60 rounds of grouped search on the training split ([search log](docs/search-rounds.csv)).
-5. **Stage 2 — Bounded ridge residual ([detector.py](detector.py), `LIMIT = 0.10`):**
-   Adds 5 lightweight text structure measurements (compressed title/OCR CJK lengths, length balance, and title/OCR digit ratios), appends all 13 squares plus an intercept (27 dimensions total), and fits class-balanced ridge regression (λ = 0.3) in closed form on 2,480 deduplicated training videos to predict $y_{\mathrm{real}} - s_{\mathrm{raw}}$. The output is clipped to `[-0.10, +0.10]`:
-   - Outside `[0.40, 0.60]`, the formula's decision **never flips** (strictly formula-first).
-   - Inside the uncertain gray zone `[0.40, 0.60]` (131 test videos), accuracy jumps from **51.15% → 63.36% (+12.21%)**.
-
-## Official test results (542 videos)
+## Official test results
 
 ### 1. Comparison with published baselines (FakeSV temporal split)
 
@@ -74,18 +69,16 @@ Supply the text already extracted from the screen. The script runs stateless sin
 | FakingRecipe | Multimodal deep learning | 85.01% | 85.00% |
 | ExMRD | Multimodal deep learning | 86.34% | 85.99% |
 
-Published baseline figures follow the FakeSV official temporal split ([results/published_baselines.csv](results/published_baselines.csv)). Without pretrained language or vision encoders, our detector trails heavier neural models (BERT, FANVM, SV-FEND, FakingRecipe, ExMRD) on deep semantic reasoning, while surpassing Wav2Vec, CAFE, ViT, and TikTec in both Accuracy and Macro-F1 using 96 lines (4.3 KB) of CPU-only Python.
+Other baseline scores are taken from published results on the FakeSV official temporal split (archived in [results/published_baselines.csv](results/published_baselines.csv)). Without pretrained language or vision encoders, our detector trails heavier neural models (BERT, FANVM, SV-FEND, FakingRecipe, ExMRD) on deep semantic reasoning, while surpassing Wav2Vec, CAFE, ViT, and TikTec in both Accuracy and Macro-F1 using 96 lines (4.3 KB) of CPU-only Python.
 
-### 2. Comparison across our zero-neural-net variants
+### 2. Pure formula vs. bounded residual
 
-All rows evaluate the exact same **542 videos** from the FakeSV official time-based test split (`vid_time3_test.txt`: 238 Real / 304 Fake). Precision and recall use fake news as the positive class.
+Both rows evaluate the exact same 542 videos from the FakeSV official time-based test split (`vid_time3_test.txt`: 238 Real / 304 Fake). Precision and recall use fake news as the positive class.
 
 | Method | Lines / Size | Macro-F1 | Accuracy | Precision | Recall | AUROC |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
 | Pure Math Formula ([equation.py](equation.py)) | 78 lines (0 params) | 69.95% | 70.11% | 75.54% | 69.08% | 76.56% |
 | **Formula + Bounded Residual ([detector.py](detector.py))** | **96 lines / 4.3 KB (27 floats)** | **72.87%** | **73.06%** | **77.82%** | **72.70%** | — |
-| Rule-Based System | Rule set (+audio) | 77.99% | 78.23% | 81.63% | 78.95% | 76.37% |
-| Classical ML (full input) | Model file (+audio) | 83.88% | 84.32% | 83.49% | 89.80% | 92.01% |
 
 Highlights for **`detector.py`** ([results/test_scores.json](results/test_scores.json), [results/diagnostics.json](results/diagnostics.json)):
 - **Validation-to-test stability:** Selection val (350) `76.29%` → Frozen review (175) `72.57%` Acc / `72.09%` Macro-F1 → Official test (542) **`73.06%` Acc / `72.87%` Macro-F1** (zero overfitting).
@@ -96,8 +89,9 @@ See [evaluation/metrics.csv](evaluation/metrics.csv) for per-topic results.
 
 ### Scope and limitations
 
-- Captures publish-time cross-modal alignment, linguistic structure, and visual-dynamics signals without semantic reasoning or external fact verification.
-- Expects pre-extracted screen text (`--ocr`); does not bundle an OCR engine.
+- **Best fit:** Chinese short news videos at publish time, where fast, CPU-only, zero-dependency initial screening is needed.
+- **Key limitations:** Because it relies solely on statistical patterns of title, on-screen text, and visual dynamics without external fact retrieval, subtle fabrications written in standard news style (e.g., altered dates, figures, or identities) remain hard to catch. The formula is also tailored to Chinese title–OCR structure and degrades noticeably when applied directly to English or non-OCR platforms (such as TikTok).
+- **Screen text input:** Expects pre-extracted screen text (`--ocr`); does not bundle an OCR engine.
 
 ## Reproduce the evaluation
 
