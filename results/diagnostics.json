@@ -5,45 +5,41 @@
     "guarantee": "Samples with raw formula score outside [0.40, 0.60] never flip their Real/Fake decision."
   },
   "split_progression": {
-    "selection_val_350": {
-      "n": 350,
-      "raw_accuracy": 0.7285714285714285,
-      "lite_v2_accuracy": 0.7628571428571429,
-      "fixed": 18,
-      "introduced": 6,
-      "net_gain_samples": 12
-    },
-    "review_val_175": {
-      "n": 175,
-      "raw_accuracy": 0.7085714285714285,
-      "lite_v2_accuracy": 0.7257142857142858,
-      "raw_macro_f1": 0.7038917089678511,
-      "lite_v2_macro_f1": 0.7208931419457736,
-      "fixed": 6,
-      "introduced": 3,
-      "net_gain_samples": 3
+    "official_val_546": {
+      "n": 546,
+      "raw_accuracy": 0.7216117216117216,
+      "lite_v2_accuracy": 0.7490842490842491,
+      "raw_macro_f1": 0.7202567144860317,
+      "lite_v2_macro_f1": 0.747926685021247,
+      "raw_auroc": 0.7792201693300594,
+      "lite_v2_auroc": 0.804324491137678,
+      "fixed": 24,
+      "introduced": 9,
+      "net_gain_samples": 15
     },
     "official_test_542": {
       "n": 542,
       "raw_accuracy": 0.7011070110701108,
-      "lite_v2_accuracy": 0.7306273062730627,
+      "lite_v2_accuracy": 0.7343173431734318,
       "raw_macro_f1": 0.6994701605947344,
-      "lite_v2_macro_f1": 0.7286729207812157,
-      "fixed": 29,
-      "introduced": 13,
+      "lite_v2_macro_f1": 0.7322171138406642,
+      "raw_auroc": 0.7656042680229986,
+      "lite_v2_auroc": 0.7778154024767802,
+      "fixed": 30,
+      "introduced": 12,
       "changed": 42,
-      "net_gain_samples": 16,
+      "net_gain_samples": 18,
       "boundary_band_040_060": {
         "n": 131,
         "share_of_test": 0.24169741697416974,
         "raw_accuracy": 0.5114503816793893,
-        "lite_v2_accuracy": 0.6335877862595419,
-        "accuracy_gain": 0.12213740458015267
+        "lite_v2_accuracy": 0.648854961832061,
+        "accuracy_gain": 0.13740458015267176
       },
       "class_balance": {
         "real_recall": 0.7352941176470589,
-        "fake_recall": 0.7269736842105263,
-        "recall_gap_abs": 0.0083204334365326
+        "fake_recall": 0.7335526315789473,
+        "recall_gap_abs": 0.0017414860681115785
       },
       "decode_robustness": {
         "missing_video_files": 0,

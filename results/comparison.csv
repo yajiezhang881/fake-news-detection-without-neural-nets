@@ -1,3 +1,3 @@
 System,Inference Lines,External Weights,Official Test Macro-F1 (542),Official Test Acc (542),Fake Precision (542),Fake Recall (542),AUROC (542),Notes
-Formula + Bounded Residual (detector.py),97,None (27 floats),72.87,73.06,77.82,72.70,77.80,4486 bytes total; default mode; bounded ridge residual +/-0.10
+Formula + Bounded Residual (detector.py),97,None (27 floats),73.22,73.43,77.97,73.36,77.78,4483 bytes total; default mode; bounded ridge residual +/-0.10
 Pure Math Formula (detector.py --no-residual),97,None (0 params),69.95,70.11,75.54,69.08,76.56,Same script with --no-residual; zero learned parameters

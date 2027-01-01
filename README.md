@@ -6,9 +6,9 @@
 
 How far can short-video fake news detection go with a few dozen lines of code? We measure title–screen text overlap and order, title character structure, and the leading visual component of sampled frames, then combine an explicit mathematical formula with a lightweight bounded ridge residual to classify each video.
 
-On the FakeSV official time-based test split, this 97-line detector reaches **72.87% Macro-F1**, **73.06% accuracy**, and **77.80% AUROC**, outperforming deep learning baselines including Wav2Vec, ViT, CAFE, and TikTec.
+On the FakeSV official time-based test split, this 97-line detector reaches **73.22% Macro-F1**, **73.43% accuracy**, and **77.78% AUROC**, outperforming deep learning baselines including Wav2Vec, ViT, CAFE, and TikTec.
 
-The implementation is compact in code size, fitting cost, and latency. Full inference fits in **97 lines and 4.4 KB** with all 27 constants embedded directly in source, requiring no external weight files and solved in closed form via a linear system. End-to-end CPU inference takes a median of **147.34 ms/video** and a mean of **329.95 ms/video**, including PyAV video decoding and frame-spectrum extraction with screen text supplied by the dataset; all 542 official test videos finish in **11.85 s** across 16 cores.
+The implementation is compact in code size, fitting cost, and latency. Full inference fits in **97 lines and 4.4 KB** with all 27 constants embedded directly in source, requiring no external weight files and solved in closed form via a linear system. End-to-end CPU inference takes a median of **142.83 ms/video** and a mean of **334.98 ms/video**, including PyAV video decoding and frame-spectrum extraction with screen text supplied by the dataset; all 542 official test videos finish in **11.99 s** across 16 cores.
 
 [![Interactive browser demo preview](docs/preview.png)](https://huggingface.co/spaces/yajie227/fake-news-detection-without-neural-nets)
 
@@ -43,7 +43,7 @@ Supply the text already extracted from the screen. The script runs stateless sin
 2. **Measure title structure.** `terms()` computes unique-character ratio (`tdiv`), character-count Gini coefficient (`tgini`), and node-degree efficiency of the adjacent-character bigram graph (`tedge_eff`) to capture linguistic regularity.
 3. **Extract video spectrum.** `spectrum()` decodes up to 20 grayscale frames (`64×96`) via PyAV, centers each frame by mean brightness, builds the frame Gram matrix, and takes its leading eigenvalue share (`principal`) to quantify static/low-rank visual dominance.
 4. **Score with the base formula.** `value()` combines those 8 terms via ratios, harmonic means, and odds into a relation factor and a texture factor, multiplying them into the base realness score $s_{\mathrm{raw}} \in [0, 1]$.
-5. **Fit and apply the bounded residual.** [experiment.py](experiment.py) solves 27 class-balanced ridge-regression constants (intercept, 13 measurements, and their squares; λ = 0.3) in closed form on 2,480 deduplicated training videos and embeds them into the inference script. At inference time, `classify()` clips the residual to `[-0.10, +0.10]` and adds it to $s_{\mathrm{raw}}$ (scores `> 0.5` are labeled real; pass `--no-residual` or `use_residual=False` to run the pure formula without residual).
+5. **Fit and apply the bounded residual.** [experiment.py](experiment.py) solves 27 class-balanced ridge-regression constants (intercept, 13 measurements, and their squares; λ = 0.3) in closed form on 2,482 deduplicated training videos and embeds them into the inference script. At inference time, `classify()` clips the residual to `[-0.10, +0.10]` and adds it to $s_{\mathrm{raw}}$ (scores `> 0.5` are labeled real; pass `--no-residual` or `use_residual=False` to run the pure formula without residual).
 
 $$
 \begin{aligned}
@@ -63,7 +63,7 @@ All inference steps above live in the **97-line** [detector.py](detector.py), co
 | CAFE | Multimodal neural network | 71.99% | 71.01% |
 | ViT | Vision Transformer | 71.34% | 71.04% |
 | TikTec | Multimodal deep learning | 72.21% | 72.03% |
-| **Ours ([detector.py](detector.py), 97 lines)** | **Explicit formula + bounded residual** | **73.06%** | **72.87%** |
+| **Ours ([detector.py](detector.py), 97 lines)** | **Explicit formula + bounded residual** | **73.43%** | **73.22%** |
 | BERT | Pretrained language model | 77.43% | 77.40% |
 | FANVM | Multimodal adversarial learning | 78.89% | 78.41% |
 | SV-FEND | Multimodal Transformer | 80.83% | 80.34% |

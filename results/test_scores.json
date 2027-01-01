@@ -16,23 +16,23 @@
     "cm": {
       "tn_real_ok": 175,
       "fp_real_as_fake": 63,
-      "fn_fake_as_real": 83,
-      "tp_fake_ok": 221
+      "fn_fake_as_real": 81,
+      "tp_fake_ok": 223
     },
-    "correct": 396,
-    "accuracy": 0.7306273062730627,
-    "macro_f1": 0.7286729207812157,
-    "auroc": 0.777954,
+    "correct": 398,
+    "accuracy": 0.7343173431734318,
+    "macro_f1": 0.7322171138406642,
+    "auroc": 0.7778154024767802,
     "real_0": {
-      "precision": 0.6782945736434108,
+      "precision": 0.68359375,
       "recall": 0.7352941176470589,
-      "f1": 0.7056451612903226,
+      "f1": 0.708502024291498,
       "support": 238
     },
     "fake_1": {
-      "precision": 0.778169014084507,
-      "recall": 0.7269736842105263,
-      "f1": 0.7517006802721088,
+      "precision": 0.7797202797202797,
+      "recall": 0.7335526315789473,
+      "f1": 0.7559322033898305,
       "support": 304
     }
   },
@@ -47,7 +47,7 @@
     "correct": 380,
     "accuracy": 0.7011070110701108,
     "macro_f1": 0.6994701605947344,
-    "auroc": 0.765604,
+    "auroc": 0.7656042680229986,
     "real_0": {
       "precision": 0.6439393939393939,
       "recall": 0.7142857142857143,
@@ -62,20 +62,20 @@
     }
   },
   "delta": {
-    "fixed": 29,
-    "introduced": 13,
+    "fixed": 30,
+    "introduced": 12,
     "changed": 42
   },
   "adjustable_band_040_060": {
     "count": 131,
     "raw_acc": 0.5114503816793893,
-    "lite_acc": 0.6335877862595419
+    "lite_acc": 0.648854961832061
   },
   "timing": {
     "workers": 16,
-    "wall_seconds": 11.849,
-    "per_video_ms_mean": 329.95,
-    "per_video_ms_p50": 147.34,
-    "per_video_ms_p95": 1140.94
+    "wall_seconds": 11.988,
+    "per_video_ms_mean": 334.98,
+    "per_video_ms_p50": 142.83,
+    "per_video_ms_p95": 1154.87
   }
 }
