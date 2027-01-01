@@ -84,20 +84,24 @@ def main():
     video_dir = args.data_root / "fakesv/video"
 
     order = split_file.read_text(encoding="utf-8").split()
-    if args.smoke:
-        order = order[:10]
     allowed = set(order)
     if len(order) != len(allowed):
         raise ValueError(f"Duplicate video IDs in {split_file}")
 
     rows = {}
+    seen = set()
+    excluded_debunk = 0
     with jsonl_path.open("r", encoding="utf-8") as stream:
         for line in stream:
             rec = json.loads(line)
             vid = str(rec["video_id"])
             if vid not in allowed:
                 continue
+            seen.add(vid)
             ann = rec["annotation"]
+            if ann == "辟谣":
+                excluded_debunk += 1
+                continue
             if ann not in ("真", "假"):
                 raise ValueError(f"Unexpected annotation {ann!r} for {vid}")
             rows[vid] = (
@@ -108,8 +112,10 @@ def main():
                 str(video_dir),
             )
 
-    missing_meta = sorted(allowed - set(rows))
+    missing_meta = sorted(allowed - seen)
     items = [rows[vid] for vid in order if vid in rows]
+    if args.smoke:
+        items = items[:10]
 
     t_wall0 = time.perf_counter()
     if args.workers <= 1:
@@ -139,6 +145,7 @@ def main():
         smoke=args.smoke,
         split_file=f"data/FakeSV/data-split/vid_time3_{args.split}.txt",
         total_ids=len(order),
+        excluded_debunk=excluded_debunk,
         evaluated=len(outputs),
         missing_meta=missing_meta,
         missing_video_files=sum(not o["exists"] for o in outputs),

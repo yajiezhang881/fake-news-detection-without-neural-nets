@@ -1,6 +1,6 @@
 # FakeSV 官方测试集独立评测与核验
 
-本页记录 **[detector.py](../detector.py)（97 行 / 4,483 字节）** 在 FakeSV 官方时间划分测试集 `vid_time3_test.txt`（共 **542 条视频**，真新闻 238 条、假新闻 304 条）上的默认模式（公式 + 有界残差）与 `--no-residual`（无残差纯公式）的完整评测结果。
+本页记录 **[detector.py](../detector.py)（97 行 / 4,483 字节）** 在 [FakeSV 官方时间划分](https://github.com/ICTMCG/FakeSV/tree/main/dataset/data-split/temporal)测试集 `vid_time3_test.txt` 剔除「辟谣」标签后（公开列表共 720 条，剔除 178 条「辟谣」，保留 **542 条**「真」「假」二分类视频：真新闻 238 条、假新闻 304 条；同口径下训练 / 验证集分别为 2,536 / 546 条）的默认模式（公式 + 有界残差）与 `--no-residual`（无残差纯公式）完整评测结果。`benchmark.py` 与 `experiment.py` 均内置自动跳过「辟谣」标签逻辑，可直接传入官方公开划分列表。
 
 ## 整体表现
 

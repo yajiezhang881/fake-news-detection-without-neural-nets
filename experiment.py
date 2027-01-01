@@ -82,6 +82,8 @@ def load_split(data_root, part, cache, video_dir, workers):
             if vid not in allowed:
                 continue
             ann = rec["annotation"]
+            if ann == "辟谣":
+                continue
             if ann not in ("真", "假"):
                 raise ValueError(f"Unexpected annotation {ann!r} for {vid}")
             rows[vid] = dict(

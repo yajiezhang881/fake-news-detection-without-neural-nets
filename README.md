@@ -70,7 +70,7 @@ All inference steps above live in the **97-line** [detector.py](detector.py), co
 | FakingRecipe | Multimodal deep learning | 85.01% | 85.00% |
 | ExMRD | Multimodal deep learning | 86.34% | 85.99% |
 
-Other baseline scores are taken from published results on the FakeSV official temporal split (archived in [results/published_baselines.csv](results/published_baselines.csv)). Without pretrained language or vision encoders, our detector trails heavier neural models (BERT, FANVM, SV-FEND, FakingRecipe, ExMRD) on deep semantic reasoning, while surpassing Wav2Vec, CAFE, ViT, and TikTec in both Accuracy and Macro-F1 using 97 lines (4.4 KB) of CPU-only Python.
+Other baseline scores are taken from published results on the FakeSV official temporal split (archived in [results/published_baselines.csv](results/published_baselines.csv)). Following standard binary fake-news evaluation on the [FakeSV official temporal split](https://github.com/ICTMCG/FakeSV/tree/main/dataset/data-split/temporal), videos labeled "辟谣" (debunking) are excluded and only "真"/"假" (real/fake) videos are retained—2,536 train, 546 val, and 542 test (removing 178 debunking videos from the 720-video public test list). Without pretrained language or vision encoders, our detector trails heavier neural models (BERT, FANVM, SV-FEND, FakingRecipe, ExMRD) on deep semantic reasoning, while surpassing Wav2Vec, CAFE, ViT, and TikTec in both Accuracy and Macro-F1 using 97 lines (4.4 KB) of CPU-only Python.
 
 ### Scope and limitations
 
@@ -80,7 +80,7 @@ Other baseline scores are taken from published results on the FakeSV official te
 
 ## Reproduce the evaluation
 
-Evaluate `detector.py` directly on the authorized FakeSV dataset (`vid_time3_val.txt` or `vid_time3_test.txt`):
+Evaluate `detector.py` directly on the authorized FakeSV dataset (`vid_time3_val.txt` or `vid_time3_test.txt`; both `benchmark.py` and `experiment.py` automatically filter out "辟谣" / debunking entries from the [public FakeSV temporal split](https://github.com/ICTMCG/FakeSV/tree/main/dataset/data-split/temporal), retaining the exact 2,536 train / 546 val / 542 test real-vs-fake videos):
 
 ```sh
 python3 benchmark.py /path/to/DATA_ROOT --split test --smoke --workers 2
