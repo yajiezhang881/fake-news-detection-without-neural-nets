@@ -1,238 +1,170 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FakeSV Without Neural Nets</title>
+<title>Fake News Detection Without Neural Nets</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./style.css?v=1">
-<script defer src="./app.js?v=1"></script>
+<link rel="stylesheet" href="./style.css?v=2">
+<script defer src="./app.js?v=2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></symbol>
   <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
-  <symbol id="clear" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-  <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></symbol>
-  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="download" viewBox="0 0 24 24"><path d="M12 4v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
-  <symbol id="text" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
-  <symbol id="play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.2L20 12l-5.8 2.8L12 21l-2.2-6.2L4 12l5.8-2.8z"/></symbol>
+  <symbol id="clear" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 </svg>
 
 <header>
-  <button id="locale" type="button" aria-label="Switch language">中文</button>
-  <h1 id="mainTitle">FakeSV Without Neural Nets</h1>
+  <button id="locale" type="button" aria-label="Switch language">EN</button>
+  <h1 id="mainTitle">不用神经网络的虚假新闻检测</h1>
   <p class="tagline">
-    <span id="taglineText">Can 96 lines of Python detect fake short videos?</span>
-    <a href="https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets" target="_blank" rel="noopener" id="linkReadme">GitHub</a> ·
-    <a href="https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/blob/main/results/comparison.csv" target="_blank" rel="noopener" id="linkBench">Benchmarks</a> ·
-    <a href="https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/blob/main/detector.py" target="_blank" rel="noopener" id="linkCode">detector.py (96 lines)</a>
+    <span id="taglineText">仅靠 96 行 Python 代码，零神经网络，在浏览器本地直接运行。</span>
+    <a href="https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets" target="_blank" rel="noopener" id="linkGithub">GitHub</a> ·
+    <a href="https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/blob/main/detector.py" target="_blank" rel="noopener" id="linkCode">96 行源码</a>
   </p>
-  <div class="tags">
-    <strong id="runsLabel">Runs in your browser</strong>
-    <span id="tag1">Zero Neural Nets</span>
-    <span id="tag2">4.3 KB · 27 Floats</span>
-    <span id="tag3">Title + OCR + Video</span>
-    <span id="tag4">73.06% Official Test</span>
-  </div>
 </header>
 
 <main>
-  <!-- Left Column: Input Video, Title/OCR, Mode, Examples, Run, Residual Slider -->
+  <!-- Left Column: Input Card + 3 Examples + Primary Run Button -->
   <div class="column">
-    <section class="panel frame" id="drop">
-      <div class="bar">
-        <h2><svg><use href="#film"/></svg><span id="inputHeading">Input video</span></h2>
-        <div class="tools">
-          <button id="uploadBtn" type="button"><svg><use href="#upload"/></svg><span id="uploadLabel">Upload</span></button>
-          <button id="clearBtn" type="button" title="Clear" aria-label="Clear"><svg><use href="#clear"/></svg></button>
+    <section class="panel card" id="drop">
+      <div class="card-head">
+        <h2 id="inputHeading">1. 输入短视频内容</h2>
+        <div class="head-actions">
+          <button id="uploadBtn" type="button"><svg><use href="#upload"/></svg><span id="uploadLabel">上传视频</span></button>
+          <button id="clearBtn" type="button" title="清空" aria-label="Clear"><svg><use href="#clear"/></svg></button>
           <input id="fileInput" type="file" accept="video/*" hidden>
         </div>
       </div>
-      <div class="stage" id="videoStage">
+
+      <div class="video-box" id="videoBox">
         <video id="videoEl" controls muted playsinline hidden></video>
-        <canvas id="demoCanvas" width="384" height="240" hidden></canvas>
-        <div class="placeholder" id="videoPlaceholder">
-          <svg><use href="#film"/></svg>
-          <span id="placeholderText">Drop or upload an MP4/WebM clip, or pick an example below</span>
+        <canvas id="demoCanvas" width="480" height="240" hidden></canvas>
+        <div class="video-empty" id="videoPlaceholder">
+          <span id="placeholderText">拖放或上传 MP4/WebM 视频，或点击下方示例直接体验</span>
         </div>
       </div>
-    </section>
 
-    <section class="panel block" id="textPanel">
-      <div class="bar plain">
-        <h2><svg><use href="#text"/></svg><span id="textHeading">Publish-time text (Title &amp; Screen OCR)</span></h2>
-        <span class="meta" id="charCounts">0 / 0 CJK</span>
-      </div>
       <div class="fields">
         <label class="field">
-          <span id="titleLabel">Video title</span>
-          <input id="titleInput" type="text" placeholder="Enter short video title...">
+          <span id="titleLabel">视频标题</span>
+          <input id="titleInput" type="text" placeholder="输入短视频标题...">
         </label>
         <label class="field">
-          <span id="ocrLabel">Extracted screen OCR</span>
-          <textarea id="ocrInput" rows="3" placeholder="Enter extracted on-screen text..."></textarea>
+          <span id="ocrLabel">画面字幕 / OCR 文字</span>
+          <textarea id="ocrInput" rows="2" placeholder="输入视频画面中出现的文字..."></textarea>
         </label>
       </div>
     </section>
 
-    <section class="panel block" id="settings">
-      <div class="bar plain">
-        <label id="modeLabel">Mode</label>
-        <div class="select">
-          <span id="decodeModeLabel">Sampling</span>
-          <select id="frameBudget">
-            <option value="16" selected>16 frames</option>
-            <option value="20">20 frames</option>
-            <option value="8">8 frames (fast)</option>
-          </select>
-        </div>
+    <section class="panel card">
+      <div class="card-head compact">
+        <h2 id="sampleHeading">快速试玩示例（点击自动填充并检测）</h2>
       </div>
-      <div id="modes" role="radiogroup">
-        <label><input type="radio" name="mode" value="v2" checked><span id="modeV2">Formula-Lite v2 (96 lines)</span></label>
-        <label><input type="radio" name="mode" value="raw"><span id="modeRaw">Pure Math Formula</span></label>
-        <label><input type="radio" name="mode" value="compare"><span id="modeCompare">Compare Both</span></label>
-      </div>
-    </section>
-
-    <section class="panel block">
-      <div class="bar plain" style="margin-bottom:9px">
-        <h2 id="sampleHeading"><svg><use href="#spark"/></svg><span>Built-in synthetic examples (click to test)</span></h2>
-      </div>
-      <div id="samples"></div>
+      <div id="samples" class="samples"></div>
     </section>
 
     <button id="runBtn" class="primary" type="button">
-      <svg><use href="#play"/></svg><span id="runLabel">Run Detection</span>
+      <svg><use href="#play"/></svg><span id="runLabel">开始检测</span>
     </button>
-
-    <section class="panel block">
-      <div class="bar plain">
-        <label for="limitSlider" id="limitLabel">Residual clamp limit (LIMIT)</label>
-        <span class="pill-val" id="limitValue">0.10</span>
-      </div>
-      <input id="limitSlider" type="range" min="0" max="0.10" step="0.01" value="0.10">
-      <p class="note" id="limitNote">Updates verdict, score gauge, and JSON instantly. At 0.00 it runs the pure parameter-free formula; at 0.10 it matches frozen detector.py.</p>
-    </section>
   </div>
 
-  <!-- Right Column: Visualization, Latency, Result JSON, Detailed Breakdown -->
+  <!-- Right Column: Clear Human-Readable Result + Collapsible Technical Details -->
   <div class="column">
-    <section class="panel frame viz-panel">
-      <div class="bar">
-        <h2><svg><use href="#chart"/></svg><span id="vizHeading">Visualization</span></h2>
-        <div class="tools" id="vizTools" hidden>
-          <label><input type="checkbox" id="toggleFrames" checked><span id="framesChkLabel">Frames</span></label>
-          <label><input type="checkbox" id="toggleTerms" checked><span id="termsChkLabel">8 Terms</span></label>
-        </div>
+    <section class="panel card result-card">
+      <div class="card-head">
+        <h2 id="resultHeading">2. 检测结果</h2>
+        <span class="timing-pill" id="timingPill">就绪</span>
       </div>
-      <div class="viz-body" id="vizBody">
-        <div class="placeholder" id="vizWaiting">
-          <svg><use href="#chart"/></svg>
-          <span id="vizHint">Results will appear here</span>
+
+      <div class="empty-result" id="resultWaiting">
+        <p id="waitingText">选择左侧示例，或上传视频后点击「开始检测」</p>
+      </div>
+
+      <div id="resultBody" hidden>
+        <!-- Hero Verdict Banner -->
+        <div class="verdict-banner" id="verdictBanner">
+          <div class="verdict-main">
+            <span class="verdict-icon" id="verdictIcon">✓</span>
+            <div>
+              <div class="verdict-title" id="verdictTitle">判定：真新闻</div>
+              <div class="verdict-sub" id="verdictSub">综合可信度得分 0.85</div>
+            </div>
+          </div>
+          <div class="verdict-score" id="verdictScore">85%</div>
         </div>
 
-        <div id="vizContent" hidden>
-          <!-- Verdict & Score Gauge -->
-          <div class="verdict-row">
-            <div class="verdict-badge" id="verdictBadge">REAL</div>
-            <div class="verdict-metrics">
-              <div><span id="lblFinal">Final score_real</span><strong id="valFinal">0.0000</strong></div>
-              <div><span id="lblFormula">Pure formula</span><strong id="valFormula">0.0000</strong></div>
-              <div><span id="lblDelta">Residual Δ</span><strong id="valDelta">+0.0000</strong></div>
-              <div><span id="lblZone">Decision zone</span><strong id="valZone">—</strong></div>
-            </div>
+        <!-- Simple 0..100% Real-vs-Fake Spectrum Bar -->
+        <div class="meter-block">
+          <div class="meter-labels">
+            <span id="lblFakeEnd">更像假新闻 (0%)</span>
+            <span id="lblMid">分界线 (50%)</span>
+            <span id="lblRealEnd">更像真新闻 (100%)</span>
           </div>
-
-          <!-- Interactive 0..1 Score Gauge with Gray Zone [0.40, 0.60] -->
-          <div class="gauge-wrap">
-            <div class="gauge-track">
-              <div class="gauge-zone" title="Adjustable gray zone [0.40, 0.60]"></div>
-              <div class="gauge-mid"></div>
-              <div class="gauge-shift" id="gaugeShift"></div>
-              <div class="gauge-dot raw" id="dotRaw" title="Pure formula score"></div>
-              <div class="gauge-dot final" id="dotFinal" title="Final v2 score"></div>
-            </div>
-            <div class="gauge-ticks">
-              <span>0.00 (Fake)</span>
-              <span>0.40</span>
-              <span>0.50</span>
-              <span>0.60</span>
-              <span>1.00 (Real)</span>
-            </div>
+          <div class="meter-track">
+            <div class="meter-mid"></div>
+            <div class="meter-marker" id="meterMarker"></div>
           </div>
-
-          <!-- Sampled Grayscale Frames & Gram Eigenvalues -->
-          <div class="sub-card" id="framesBlock">
-            <div class="sub-head">
-              <span id="framesTitle">Sampled 64×96 grayscale frames &amp; Gram spectrum</span>
-              <strong id="principalPill">principal = 0.500</strong>
-            </div>
-            <div class="filmstrip" id="filmstrip"></div>
-            <div class="eig-bars" id="eigBars"></div>
-          </div>
-
-          <!-- 8 Core Formula Terms -->
-          <div class="sub-card" id="termsBlock">
-            <div class="sub-head">
-              <span id="termsTitle">8 Core Formula Terms (relation × texture)</span>
-              <strong id="relTexPill">rel · tex</strong>
-            </div>
-            <div class="terms-grid" id="termsGrid"></div>
-          </div>
+          <p class="meter-note" id="meterNote"></p>
         </div>
+
+        <!-- 3 Human-Readable Reasons -->
+        <div class="reasons">
+          <h3 id="whyHeading">为什么这样判断？（三个核心信号）</h3>
+          <div class="reason-list" id="reasonList"></div>
+        </div>
+
+        <p class="privacy-line" id="privacyLine">视频与文本全程留在本地浏览器，零神经网络、零模型下载。</p>
       </div>
     </section>
 
-    <section class="panel block">
-      <div class="bar plain" style="margin-bottom:7px">
-        <h2><svg><use href="#clock"/></svg><span id="latencyHeading">Latency</span></h2>
-      </div>
-      <div class="status-box" id="statusBox">Choose an example or upload a video to run on this device</div>
-    </section>
-
-    <section class="panel json">
-      <div class="bar">
-        <h2><svg><use href="#code"/></svg><span id="jsonHeading">Result (JSON)</span></h2>
-        <div class="tools" id="jsonTools">
-          <button id="copyBtn" type="button" disabled title="Copy JSON"><svg><use href="#copy"/></svg></button>
-          <button id="downloadBtn" type="button" disabled title="Download JSON"><svg><use href="#download"/></svg></button>
+    <!-- Collapsible 1: Raw JSON output -->
+    <details class="panel accordion">
+      <summary id="jsonSummary">查看完整 JSON 输出（与 detector.py 一致）</summary>
+      <div class="acc-body">
+        <div class="json-actions">
+          <button id="copyBtn" type="button" disabled><svg><use href="#copy"/></svg><span id="copyLabel">复制</span></button>
+          <button id="downloadBtn" type="button" disabled><svg><use href="#download"/></svg><span id="dlLabel">下载 JSON</span></button>
         </div>
+        <pre id="jsonOut">{ }</pre>
       </div>
-      <pre id="jsonOut">{ }</pre>
-    </section>
+    </details>
 
-    <details class="panel block" id="detailsPanel">
-      <summary id="detailsSummary">27-dim bounded ridge residual breakdown</summary>
-      <div class="table-wrap">
-        <table class="contrib-table">
-          <thead>
-            <tr>
-              <th id="thFeat">Feature</th>
-              <th id="thVal">Value</th>
-              <th id="thLinear">w·x</th>
-              <th id="thQuad">w·x²</th>
-              <th id="thTotal">Sum</th>
-            </tr>
-          </thead>
-          <tbody id="contribBody"></tbody>
-        </table>
+    <!-- Collapsible 2: Advanced White-Box Diagnostics -->
+    <details class="panel accordion">
+      <summary id="advSummary">高级白盒细节（8 项数学量、采样帧与残差调参）</summary>
+      <div class="acc-body">
+        <div class="adv-slider">
+          <div class="adv-row">
+            <label for="limitSlider" id="limitLabel">有界残差限幅（LIMIT）</label>
+            <strong id="limitValue">0.10</strong>
+          </div>
+          <input id="limitSlider" type="range" min="0" max="0.10" step="0.01" value="0.10">
+          <p class="adv-hint" id="limitNote">0.00 = 仅运行纯数学公式；0.10 = 完整 96 行 detector.py（仅在 [0.40, 0.60] 边界灰区微调）。</p>
+        </div>
+
+        <div class="adv-subhead">
+          <span id="framesTitle">采样 64×96 灰度帧</span>
+          <code id="principalCode">principal = 0.5000</code>
+        </div>
+        <div class="filmstrip" id="filmstrip"></div>
+
+        <div class="adv-subhead">
+          <span id="termsTitle">原始 8 项数学量</span>
+          <code id="formulaCode">s_raw = 0.5000</code>
+        </div>
+        <div class="raw-terms" id="rawTerms"></div>
       </div>
     </details>
   </div>
 </main>
 
 <footer>
-  <p id="footerPrivacy">Videos stay on your device. Exact detector.py mathematics runs natively in your browser with zero neural networks and zero model downloads.</p>
-  <p class="foot-links">
-    <a href="https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets#how-it-works" target="_blank" rel="noopener" id="footHow">How it works</a> ·
-    <a href="https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/blob/main/detector.py" target="_blank" rel="noopener" id="footSource">96-line Python source</a> ·
-    <a href="https://huggingface.co/spaces/Yesianrohn/ocr-without-neural-nets" target="_blank" rel="noopener" id="footRef">UI inspired by OCR Without Neural Nets</a>
-  </p>
+  <span id="footerText">Fake News Detection Without Neural Nets · 96 Lines · 4.3 KB</span> ·
+  <a href="https://github.com/yajiezhang881/fake-news-detection1-without-neural-nets/blob/main/README.zh-CN.md" target="_blank" rel="noopener" id="footDoc">查看完整说明</a>
 </footer>
 </body>
 </html>
