@@ -1,0 +1,21 @@
+{
+  "hashes": {
+    "L3": "b89d0b9dce8b6aab0e0f30c8a6e0b23b5f75c61e8d1b3a0f5d8c7fefd137df3d",
+    "L2": "9bd92282c1585bf24fc5fb7f22644521b4bf9da28478337b21a7938d972334a6",
+    "L3_python": "6588ccc583044b652848d4ad57c5a23a49b664f5c368128b96cac5f95ce729dd",
+    "L2_44": "f196ea2e7aa51009415f1eafff54a3472f58ba651771ec945932ec6c801e1289",
+    "ML_file": "6b675fcd47bb93b6069c2f172a57d45930cc328279d86a9a6bcb4b5a24e9e8ae",
+    "ML_predictions": "96d0c43d7ad18416400901ea6256355961c3dd51aea1309d9b8e0110b416c342",
+    "independent.py": "0efc17ed2e95a0f0050de612aaac92f19fb1a77ebf2c62f2e1487262d012e46d",
+    "topics.py": "ece8a6935058582c25218205a00351438875a0d8e636be0241b3f23a4f633694",
+    "published_ml.json": "3f89cccddd9aa62f6a0f4568a96f043db0bd7845ef61549304d9de958e5e63dc"
+  },
+  "files": {
+    "L3": "2d27143abacc979be0fa8a34f8c6155a9f8765d8b8d1d67c550d3de4581a67e2",
+    "L2": "f2ee9cab16734d314c3c8001111412828ce1920d538ca9244068421b303c4925"
+  },
+  "python": "3.10.19",
+  "n": 542,
+  "split": "b871832c6740a6abddab422f066064ba1d6cc21f1d14185446d07af196168369",
+  "timing": "one sequential worker per family, concurrent L3 and L2, decode included"
+}
