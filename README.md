@@ -6,7 +6,7 @@
 
 How far can short-video fake news detection go with a few dozen lines of code? We measure title–screen text overlap and order, title character structure, and the leading visual component of sampled frames, then combine an explicit mathematical formula with a lightweight bounded ridge residual to classify each video.
 
-On the FakeSV official time-based test split (542 videos), this 96-line detector (`detector.py`) reaches **72.87% Macro-F1** and **73.06% accuracy**. The repository also includes a parameter-free 78-line pure formula (`equation.py`), reaching **69.95% Macro-F1** (70.11% accuracy, 76.56% AUROC) on the same split.
+On the FakeSV official time-based test split (542 videos), this 96-line detector (`detector.py`) reaches **72.87% Macro-F1** and **73.06% accuracy**, outperforming deep learning baselines including Wav2Vec, ViT, CAFE, and TikTec. The repository also includes a parameter-free 78-line pure formula (`equation.py`), reaching **69.95% Macro-F1** (70.11% accuracy, 76.56% AUROC) on the same split.
 
 The implementation is compact in code size, fitting cost, and latency. Full inference fits in **96 lines (4.3 KB)** with all 27 constants embedded in source, requiring no external weight files and solved in closed form via a linear system. End-to-end CPU inference takes a median of **147.34 ms/video** (329.95 ms mean, including PyAV video decoding and frame-spectrum extraction, with screen text supplied by the dataset), finishing all 542 test videos in **11.85 s** across 16 cores.
 
@@ -67,6 +67,25 @@ Supply the text already extracted from the screen. Both scripts run stateless si
    - Inside the uncertain gray zone $[0.40, 0.60]$ (131 test videos), accuracy jumps from **51.15% → 63.36% (+12.21%)**.
 
 ## Official test results (542 videos)
+
+### 1. Comparison with published baselines (FakeSV temporal split)
+
+| Method | Paradigm | Accuracy | Macro-F1 |
+| :--- | :--- | ---: | ---: |
+| Wav2Vec | Audio pretrained model | 69.58% | 68.95% |
+| CAFE | Multimodal neural network | 71.99% | 71.01% |
+| ViT | Vision Transformer | 71.34% | 71.04% |
+| TikTec | Multimodal deep learning | 72.21% | 72.03% |
+| **Ours ([detector.py](detector.py), 96 lines)** | **Explicit formula + bounded residual** | **73.06%** | **72.87%** |
+| BERT | Pretrained language model | 77.43% | 77.40% |
+| FANVM | Multimodal adversarial learning | 78.89% | 78.41% |
+| SV-FEND | Multimodal Transformer | 80.83% | 80.34% |
+| FakingRecipe | Multimodal deep learning | 85.01% | 85.00% |
+| ExMRD | Multimodal deep learning | 86.34% | 85.99% |
+
+Published baseline figures follow the FakeSV official temporal split ([results/published_baselines.csv](results/published_baselines.csv)). Without pretrained language or vision encoders, our detector trails heavier neural models (BERT, FANVM, SV-FEND, FakingRecipe, ExMRD) on deep semantic reasoning, while surpassing Wav2Vec, CAFE, ViT, and TikTec in both Accuracy and Macro-F1 using 96 lines (4.3 KB) of CPU-only Python.
+
+### 2. Comparison across our zero-neural-net variants
 
 All rows evaluate the exact same **542 videos** from the FakeSV official time-based test split (`vid_time3_test.txt`: 238 Real / 304 Fake). Precision and recall use fake news as the positive class.
 
