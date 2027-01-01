@@ -332,8 +332,6 @@
       verdictReal: "判定：真新闻",
       verdictFake: "判定：假新闻",
       scoreSub: (s) => `综合真实度得分 ${(s * 100).toFixed(1)}%（> 50% 判真）`,
-      noteFlipped: (raw, fin) => `边界灰区纠偏：基础公式分 ${raw.toFixed(2)}（摇摆不定），轻量残差微调至 ${fin.toFixed(2)} 后翻转结论。`,
-      noteSafe: (raw, delta) => `基础公式分 ${raw.toFixed(2)}，轻量残差微调 ${delta >= 0 ? "+" : ""}${delta.toFixed(2)}（高置信区由公式直接拍板）。`,
       r1Name: "图文一致度",
       r2Name: "标题表达规范度",
       r3Name: "画面实拍动态度",
@@ -371,8 +369,6 @@
       verdictReal: "Verdict: Real News",
       verdictFake: "Verdict: Fake News",
       scoreSub: (s) => `Realness score ${(s * 100).toFixed(1)}% (> 50% = Real)`,
-      noteFlipped: (raw, fin) => `Gray-zone rescue: base formula gave ${raw.toFixed(2)} (borderline); bounded residual shifted it to ${fin.toFixed(2)} and flipped the verdict.`,
-      noteSafe: (raw, delta) => `Base formula ${raw.toFixed(2)}, bounded residual ${delta >= 0 ? "+" : ""}${delta.toFixed(2)} (high-confidence formula verdict locked).`,
       r1Name: "Title–Screen Alignment",
       r2Name: "Title Linguistic Regularity",
       r3Name: "Visual Shot Dynamics",
@@ -507,10 +503,6 @@
     $("verdictScore").textContent = `${pct}%`;
 
     $("meterMarker").style.left = `${Math.max(2, Math.min(98, r.score_real * 100))}%`;
-    const flipped = (r.formula > 0.5) !== isReal;
-    $("meterNote").textContent = flipped
-      ? tr("noteFlipped")(r.formula, r.score_real)
-      : tr("noteSafe")(r.formula, r.correction);
 
     $("timingPill").textContent = lang === "zh"
       ? `耗时 ${(r._ms.decode + r._ms.score).toFixed(0)} ms`
